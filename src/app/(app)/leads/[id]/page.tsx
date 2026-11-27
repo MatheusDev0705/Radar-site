@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Stats } from "@/components/site-editor/preview-stats";
 import { BusinessView } from "@/app/(app)/empresas/[id]/business-view";
 import { NoSiteNotice, OsmCredit } from "@/components/results/notice";
 import { describeEvent, describeFollowup, type LeadDetail } from "@/lib/crm";
@@ -27,6 +28,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     supabase.from("sites").select("id").eq("lead_id", id).maybeSingle(),
   ]);
   const siteId = (unwrap(siteResult) as { id: string } | null)?.id ?? null;
+  const stats = siteId
+    ? (unwrap(await supabase.rpc("site_stats", { p_site: siteId })) as Stats)
+    : null;
   const template = niches.find((n) => n.slug === lead.business.niche_slug)!.site_template;
   const followup = describeFollowup(lead, localDay());
 
@@ -65,7 +69,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         </div>
 
         <div className="space-y-4">
-          <SiteCard leadId={lead.id} siteId={siteId} template={template} />
+          <SiteCard leadId={lead.id} siteId={siteId} template={template} stats={stats} />
           <LeadForm lead={lead} />
           <section className="card space-y-3" aria-label="Notas">
             <h2 className="text-lg font-bold">Notas</h2>

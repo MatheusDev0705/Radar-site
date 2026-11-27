@@ -20,8 +20,15 @@ export interface SiteRow {
   template: string;
   content: SiteContent;
   html: string;
+  preview_code: string | null;
+  active: boolean;
+  expires_at: string | null;
   updated_at: string;
 }
+
+/** O link está no ar agora. */
+export const isLive = (site: Pick<SiteRow, "active" | "expires_at">) =>
+  site.active && (!site.expires_at || Date.parse(site.expires_at) > Date.now());
 
 type Client = Awaited<ReturnType<typeof requireUser>>["supabase"];
 

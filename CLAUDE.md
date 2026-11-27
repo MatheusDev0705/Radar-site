@@ -55,6 +55,13 @@ Cada modelo é uma função em `lib/site/templates/`. Os scripts da página são
 passa por `esc`. Nunca preencher dados desconhecidos com invenções.
 Novos modelos: só depois de o dono aprovar o de oficina.
 
+## Prévia pública
+
+`/p/[code]` e `/api/p/[code]` ficam fora do proxy e usam `server/supabase/admin.ts`,
+só pelas funções `public_preview`, `today_salt` e `record_preview_event` (permitidas
+apenas a `service_role`). A CSP libera os dois scripts por hash: ao mudar um script,
+o hash é recalculado sozinho, mas scripts com dados interpolados não funcionam.
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

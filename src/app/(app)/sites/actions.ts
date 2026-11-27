@@ -82,3 +82,28 @@ export async function saveSite(siteId: string, input: unknown): Promise<ActionRe
   revalidatePath(`/sites/${id}`);
   return { ok: true };
 }
+
+/** Liga o link de prévia por alguns dias. */
+export async function publishPreview(siteId: string, days: number): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const valid = z.number().int().min(1).max(365).safeParse(days);
+  if (!valid.success) return { ok: false, message: "Use de 1 a 365 dias." };
+  const { error } = await supabase.rpc("publish_preview", {
+    p_site: z.uuid().parse(siteId),
+    p_days: valid.data,
+  });
+  if (error) return { ok: false, message: "Não deu para publicar. Tente de novo." };
+  revalidatePath(`/sites/${siteId}`);
+  return { ok: true };
+}
+
+export async function disablePreview(siteId: string): Promise<ActionResult> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase
+    .from("sites")
+    .update({ active: false })
+    .eq("id", z.uuid().parse(siteId));
+  if (error) return { ok: false, message: "Não deu para desativar. Tente de novo." };
+  revalidatePath(`/sites/${siteId}`);
+  return { ok: true };
+}

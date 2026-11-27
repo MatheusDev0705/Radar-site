@@ -14,13 +14,11 @@ export function WhatsAppButton({
   business,
   phone,
   city,
-  previewUrl,
   onLead,
 }: {
   business: Business;
   phone: Business["phones"][number];
   city: string;
-  previewUrl?: string;
   /** Avisa a tela de que a empresa entrou no CRM ou mudou de etapa. */
   onLead: (leadId: string, sent: boolean) => void;
 }) {
@@ -39,7 +37,10 @@ export function WhatsAppButton({
       cidade: city,
       meu_nome: contact.sender.name,
       assinatura: contact.sender.signature,
-      link_previa: previewUrl ?? "",
+      // Montada no clique, quando o endereço do sistema é conhecido.
+      link_previa: business.preview_code
+        ? `${window.location.origin}/p/${business.preview_code}`
+        : "",
     });
   const choose = (index: number) => {
     setVariant(index);

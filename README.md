@@ -12,7 +12,8 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 | 3. Mapa com contornos, agrupamento e cores | Pronta |
 | 4. CRM: lista, colunas, notas, histórico, follow-up e bloqueio | Pronta |
 | 5. Gerador de site | **Só o modelo de oficina**; os outros 9 esperam sua aprovação |
-| 6 a 9 | Ainda não feitas |
+| 6. Link de prévia com contador | Pronta |
+| 7 a 9 | Ainda não feitas |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
 referência. Veja [o relatório](docs/teste-zona-norte.md).
@@ -94,6 +95,13 @@ edite `src/components/map/tiles.ts`.
 No lead, toque em **Criar site**. O gerador usa só os dados da empresa; o que não é
 conhecido aparece em amarelo como "Preencher". Para ver o modelo antes de aprovar:
 crie o site de um lead de oficina e abra **Ver site**.
+
+## Prévia e contador
+
+No editor do site, **Publicar prévia** cria o link `/p/<código>` (validade padrão de
+30 dias). O contador roda no navegador, ignora robôs (inclusive o do WhatsApp) e as
+suas visitas quando você está logado. Não guarda IP: só um hash que muda todo dia.
+Em produção, o servidor precisa da variável `SUPABASE_SECRET_KEY`.
 
 ## Editar os nichos
 

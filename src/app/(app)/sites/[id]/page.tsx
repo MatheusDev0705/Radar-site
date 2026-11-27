@@ -2,10 +2,12 @@ import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Stats } from "@/components/site-editor/preview-stats";
 import { SiteEditor } from "@/components/site-editor/site-editor";
 import { requireUser } from "@/server/auth";
-import { unwrap } from "@/server/data";
-import { assetUrl, type SiteRow } from "@/server/sites";
+import { getSettings, unwrap } from "@/server/data";
+import { assetUrl, isLive, type SiteRow } from "@/server/sites";
+import { PreviewPanel } from "./preview-panel";
 
 export const metadata: Metadata = { title: "Editor do site" };
 
@@ -17,6 +19,10 @@ export default async function SitePage({ params }: PageProps<"/sites/[id]">) {
     await supabase.from("sites").select("*").eq("id", id).maybeSingle(),
   ) as SiteRow | null;
   if (!site) notFound();
+  const [stats, settings] = await Promise.all([
+    supabase.rpc("site_stats", { p_site: id }),
+    getSettings(),
+  ]);
 
   return (
     <>
@@ -24,6 +30,14 @@ export default async function SitePage({ params }: PageProps<"/sites/[id]">) {
         <ChevronLeft aria-hidden className="size-5" /> Voltar ao lead
       </Link>
       <h1 className="text-2xl font-bold">Site de {site.content.name}</h1>
+      <PreviewPanel
+        siteId={site.id}
+        code={site.preview_code}
+        live={isLive(site)}
+        expiresAt={site.expires_at}
+        stats={unwrap(stats) as Stats}
+        ownerReady={Boolean(settings.display_name && settings.whatsapp)}
+      />
       <SiteEditor siteId={site.id} initial={site.content} assetBase={assetUrl("")} />
     </>
   );

@@ -104,6 +104,8 @@ export interface Business {
   external_ids: string[];
   lead: { id: string; status: LeadStatus } | null;
   blocked: boolean;
+  /** Código da prévia no ar, se houver. */
+  preview_code?: string | null;
   created_at: string;
 }
 

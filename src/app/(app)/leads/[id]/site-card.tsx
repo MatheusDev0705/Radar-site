@@ -2,16 +2,19 @@ import { Globe, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { SiteTemplate } from "@data/niches/types";
 import { createSite } from "@/app/(app)/sites/actions";
+import { PreviewStats, type Stats } from "@/components/site-editor/preview-stats";
 import { TEMPLATES, TEMPLATE_NAMES } from "@/lib/site/render";
 
 export function SiteCard({
   leadId,
   siteId,
   template,
+  stats,
 }: {
   leadId: string;
   siteId: string | null;
   template: SiteTemplate;
+  stats: Stats | null;
 }) {
   return (
     <section className="card space-y-3" aria-label="Site">
@@ -32,6 +35,7 @@ export function SiteCard({
           está disponível.
         </p>
       )}
+      {stats && <PreviewStats stats={stats} />}
     </section>
   );
 }
