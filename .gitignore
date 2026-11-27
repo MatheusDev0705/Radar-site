@@ -48,3 +48,6 @@ next-env.d.ts
 # supabase CLI
 /supabase/.temp/
 /supabase/.branches/
+
+# arquivos baixados da Receita
+/dados-cnpj/

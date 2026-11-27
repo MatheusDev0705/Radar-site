@@ -39,6 +39,8 @@ export default defineConfig({
         SUPABASE_SECRET_KEY: E2E.secretKey,
         BLOCKLIST_HASH_SECRET: "chave-de-bloqueio-so-para-testes",
         GOOGLE_PLACES_API_KEY: "",
+        // Os testes nunca consultam os serviços de verdade.
+        NOMINATIM_URL: `${supabaseUrl}/nominatim`,
       },
     },
   ],

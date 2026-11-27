@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Stats } from "@/components/site-editor/preview-stats";
 import { BusinessView } from "@/app/(app)/empresas/[id]/business-view";
+import { LocateBusiness } from "@/components/business/locate-business";
 import { NoSiteNotice, OsmCredit } from "@/components/results/notice";
 import { describeEvent, describeFollowup, type LeadDetail } from "@/lib/crm";
 import { formatDateTime, localDay } from "@/lib/dates";
@@ -57,12 +58,12 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             )}
           </div>
           <NoSiteNotice />
+          <LocateBusiness business={lead.business} />
           <BusinessView
             // Recria o cartão quando a etapa muda.
             key={lead.status}
             inLead
             initial={lead.business}
-            city={lead.city.name}
             contact={contact}
           />
           <OsmCredit />

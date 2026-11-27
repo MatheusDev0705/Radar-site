@@ -27,9 +27,8 @@ export function SettingsForm({
     ...field(name, centsToInput(cents)),
     inputMode: "decimal" as const,
   });
-  const osmChecked = state.values
-    ? state.values.source_osm_enabled === "on"
-    : settings.source_osm_enabled;
+  const checked = (name: "source_osm_enabled" | "source_cnpj_enabled") =>
+    state.values ? state.values[name] === "on" : settings[name];
 
   return (
     // A chave recria o formulário com os valores devolvidos pela ação.
@@ -64,11 +63,20 @@ export function SettingsForm({
         <legend className="sr-only">Fontes de dados</legend>
         <h2 className="text-lg font-bold">Fontes de dados</h2>
         <label className="flex min-h-11 items-center gap-3">
-          <input type="checkbox" name="source_osm_enabled" defaultChecked={osmChecked} className="size-5 accent-brand" />
+          <input type="checkbox" name="source_osm_enabled" defaultChecked={checked("source_osm_enabled")} className="size-5 accent-brand" />
           <span className="font-medium">OpenStreetMap</span>
         </label>
         <Field label="Endereço da Overpass" type="url" hint={`Padrão: ${DEFAULT_OVERPASS_URL}`} {...field("overpass_url", settings.overpass_url)} />
         <Field label="Tempo máximo de cada consulta (segundos)" type="number" inputMode="numeric" min={10} max={180} {...field("overpass_timeout_seconds", settings.overpass_timeout_seconds)} />
+        <div className="space-y-1 border-t border-line pt-4">
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" name="source_cnpj_enabled" defaultChecked={checked("source_cnpj_enabled")} className="size-5 accent-brand" />
+            <span className="font-medium">CNPJ da Receita Federal</span>
+          </label>
+          <p className="text-sm text-muted">
+            Precisa da carga feita no computador: <code>npm run cnpj:carga</code>.
+          </p>
+        </div>
         <div className="space-y-2 border-t border-line pt-4">
           <p className="font-medium">Google Places (opcional, ainda não usado)</p>
           <p className="text-sm text-muted">

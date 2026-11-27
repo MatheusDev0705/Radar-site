@@ -7,7 +7,12 @@ import { api } from "@/lib/client-api";
 import type { Region } from "@/lib/overpass";
 
 /** Refaz a busca sem usar o cache. */
-export function RefreshButton(search: { ibgeCode: number; niches: string[]; region: Region }) {
+export function RefreshButton(search: {
+  ibgeCode: number | null;
+  niches: string[];
+  sources: string[];
+  region: Region;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");

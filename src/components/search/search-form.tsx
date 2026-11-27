@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { api } from "@/lib/client-api";
+import { SOURCE_LABELS } from "@/lib/business";
+import { UFS, api } from "@/lib/client-api";
 import type { LatLon } from "@/lib/geo";
 import type { Region } from "@/lib/overpass";
 import { CityPicker, type City } from "./city-picker";
@@ -25,14 +26,20 @@ const REGIONS = [
   { value: "city", label: "Cidade inteira" },
   { value: "neighborhoods", label: "Bairros" },
   { value: "radius", label: "Raio no mapa" },
+  { value: "state", label: "Estado inteiro" },
 ] as const;
+
+type SearchSource = "osm" | "cnpj";
 
 export function SearchForm({
   niches,
   endpoint,
   timeoutSeconds,
+  available,
 }: {
   niches: NicheOption[];
+  /** Fontes ligadas em Ajustes. */
+  available: SearchSource[];
   endpoint: string;
   timeoutSeconds: number;
 }) {
@@ -40,6 +47,8 @@ export function SearchForm({
   const categories = [...new Map(niches.map((n) => [n.category_slug, n.category_name]))];
 
   const [city, setCity] = useState<City | null>(null);
+  const [sources, setSources] = useState<SearchSource[]>(available);
+  const [uf, setUf] = useState("RJ");
   const [category, setCategory] = useState(categories[0]?.[0] ?? "");
   const [chosen, setChosen] = useState<string[]>([]);
   const [regionType, setRegionType] = useState<Region["type"]>("city");
@@ -53,8 +62,20 @@ export function SearchForm({
   const allChosen = inCategory.every((n) => chosen.includes(n.slug));
   const chosenNames = niches.filter((n) => chosen.includes(n.slug)).map((n) => n.name);
 
+  // Estado inteiro só existe no CNPJ; o raio, só no OpenStreetMap.
+  const used = sources.filter((s) =>
+    regionType === "state" ? s === "cnpj" : regionType === "radius" ? s === "osm" : true,
+  );
+  const unavailable =
+    regionType === "state"
+      ? "O estado inteiro usa a fonte CNPJ. Ligue-a em Ajustes e marque aqui."
+      : regionType === "radius"
+        ? "O raio no mapa usa o OpenStreetMap. Marque essa fonte."
+        : "Escolha ao menos uma fonte.";
+
   function region(): Region | string {
     if (regionType === "city") return { type: "city" };
+    if (regionType === "state") return { type: "state", uf };
     if (regionType === "neighborhoods") {
       return neighborhoods.length > 0
         ? { type: "neighborhoods", items: neighborhoods }
@@ -68,7 +89,8 @@ export function SearchForm({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const where = region();
-    if (!city) return setError("Escolha a cidade na lista.");
+    if (!city && regionType !== "state") return setError("Escolha a cidade na lista.");
+    if (used.length === 0) return setError(unavailable);
     if (chosen.length === 0) return setError("Escolha ao menos um nicho.");
     if (typeof where === "string") return setError(where);
 
@@ -76,8 +98,9 @@ export function SearchForm({
     setSending(true);
     try {
       const { id } = await api<{ id: string }>("/api/searches", {
-        ibgeCode: city.ibge_code,
+        ibgeCode: regionType === "state" ? null : city!.ibge_code,
         niches: chosen,
+        sources: used,
         region: where,
       });
       router.push(`/buscas/${id}`);
@@ -101,7 +124,7 @@ export function SearchForm({
         />
         <fieldset className="space-y-3">
           <legend className="font-medium">Região</legend>
-          <div className="mt-1 grid grid-cols-3 gap-2">
+          <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {REGIONS.map((option) => (
               <label
                 key={option.value}
@@ -118,7 +141,22 @@ export function SearchForm({
               </label>
             ))}
           </div>
-          {regionType !== "city" && !city && <p className="text-muted">Escolha a cidade primeiro.</p>}
+          {regionType === "state" && (
+            <div className="space-y-1">
+              <label htmlFor="state" className="block font-medium">
+                Qual estado
+              </label>
+              <select id="state" className="input" value={uf} onChange={(e) => setUf(e.target.value)}>
+                {UFS.map((code) => (
+                  <option key={code}>{code}</option>
+                ))}
+              </select>
+              <p className="text-sm text-muted">Mostra até 3.000 empresas, as abertas há menos tempo.</p>
+            </div>
+          )}
+          {(regionType === "neighborhoods" || regionType === "radius") && !city && (
+            <p className="text-muted">Escolha a cidade primeiro.</p>
+          )}
           {regionType === "neighborhoods" && city && (
             <NeighborhoodPicker
               key={city.ibge_code}
@@ -156,6 +194,26 @@ export function SearchForm({
           )}
         </fieldset>
       </section>
+
+      {available.length > 1 && (
+        <fieldset className="card">
+          <legend className="sr-only">Fontes</legend>
+          <h2 className="text-lg font-bold">Fontes</h2>
+          {available.map((source) => (
+            <label key={source} className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-5 accent-brand"
+                checked={sources.includes(source)}
+                onChange={(e) =>
+                  setSources(e.target.checked ? [...sources, source] : sources.filter((s) => s !== source))
+                }
+              />
+              {SOURCE_LABELS[source]}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <section className="card space-y-3">
         <h2 className="text-lg font-bold">O quê</h2>

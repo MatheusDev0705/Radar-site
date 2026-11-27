@@ -99,6 +99,7 @@ export function mergeBusiness(current: Matchable, incoming: Matchable, fresh: bo
     openedOn: pick("openedOn"),
     phones: mergePhones(current.phones, incoming.phones),
     brand: pick("brand"),
+    emailAccountant: Boolean(first.email ? first.emailAccountant : second.emailAccountant),
     externalIds: [...new Set([...current.externalIds, ...incoming.externalIds])],
   };
 }

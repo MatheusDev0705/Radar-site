@@ -19,6 +19,7 @@ import {
 } from "@/lib/results";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { FiltersPanel } from "./filters-panel";
+import { LocateMore } from "./locate-more";
 import { MapPanel } from "./map-panel";
 import { NoSiteNotice, OsmCredit } from "./notice";
 
@@ -27,15 +28,14 @@ const PAGE = 40;
 export function ResultsView({
   searchId,
   initial,
-  city,
-  uf,
+  title,
   origin,
   area,
 }: {
   searchId: string;
   initial: Business[];
-  city: string;
-  uf: string;
+  /** Cidade ou estado pesquisado, usado no nome do arquivo CSV. */
+  title: string;
   /** Centro do raio pesquisado, usado para ordenar por distância. */
   origin: { lat: number; lon: number } | null;
   area: MapArea;
@@ -147,8 +147,8 @@ export function ResultsView({
 
   function exportCsv() {
     downloadCsv(
-      `radar-${city.toLowerCase().replace(/\s+/g, "-")}-${localDay()}.csv`,
-      businessesToCsv(target, () => ({ city, uf, niches })),
+      `radar-${title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")}-${localDay()}.csv`,
+      businessesToCsv(target, (b) => ({ city: b.city_name ?? "", uf: b.uf ?? "", niches })),
     );
   }
 
@@ -234,7 +234,7 @@ export function ResultsView({
           <li key={b.id}>
             <BusinessCard
               business={b}
-              city={city}
+              showCity={area.region.type === "state"}
               distance={filters.sort === "distance" ? distanceFrom(b, filters.origin) : null}
               selected={selected.has(b.id)}
               onSelect={(checked) => {
@@ -255,11 +255,12 @@ export function ResultsView({
       )}
         </div>
         {(wide || mobileMap) && (
-          <div className="lg:sticky lg:top-4">
+          <div className="space-y-2 lg:sticky lg:top-4">
+            <LocateMore businesses={filtered} onUpdate={(b) => replace([b])} />
             <MapPanel
               area={area}
               businesses={filtered}
-              renderCard={(b) => <BusinessCard business={b} city={city} onChange={update} />}
+              renderCard={(b) => <BusinessCard business={b} onChange={update} />}
             />
           </div>
         )}

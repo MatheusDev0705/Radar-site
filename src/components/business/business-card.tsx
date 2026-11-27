@@ -37,21 +37,22 @@ function ExternalButton({ href, children }: { href: string; children: React.Reac
 
 export function BusinessCard({
   business: b,
-  city,
   distance,
   detail = false,
   inLead = false,
+  showCity = false,
   selected,
   onSelect,
   onChange,
 }: {
   business: Business;
-  city: string;
   distance?: number | null;
   /** Na tela da empresa o nome não é um link. */
   detail?: boolean;
   /** Já está na tela do lead. */
   inLead?: boolean;
+  /** Para buscas em várias cidades. */
+  showCity?: boolean;
   selected?: boolean;
   onSelect?: (checked: boolean) => void;
   onChange: (business: Business) => void;
@@ -60,6 +61,7 @@ export function BusinessCard({
   const [error, setError] = useState("");
   const [showAccountant, setShowAccountant] = useState(false);
   const niche = niches[b.niche_slug];
+  const city = b.city_name ?? "";
   const links = searchLinks(b, city);
   const address = formatAddress(b);
   const mobile =
@@ -104,6 +106,7 @@ export function BusinessCard({
             {niche && <NicheIcon name={niche.icon} className="size-4 shrink-0" />}
             {niche?.name ?? b.niche_slug}
             {b.neighborhood && ` · ${b.neighborhood}`}
+            {showCity && city && ` · ${city}`}
             {distance != null && ` · ${(distance / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`}
           </p>
         </div>
@@ -164,7 +167,10 @@ export function BusinessCard({
         {b.email && (
           <div>
             <dt className="sr-only">E-mail</dt>
-            <dd className="break-all">{b.email}</dd>
+            <dd className="break-all">
+              {b.email}
+              {b.email_accountant && <span className="text-muted"> · provável contador</span>}
+            </dd>
           </div>
         )}
         {b.opened_on && <div><dt className="sr-only">Abertura</dt><dd>Aberta em {formatDate(b.opened_on)}</dd></div>}

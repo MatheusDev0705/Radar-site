@@ -2,7 +2,7 @@ import { RECENT_YEARS, SCORE_WEIGHTS as W } from "@data/pontuacao";
 import type { BusinessData, ScorePart, SiteClass, Source } from "./business";
 
 export interface ScoreInput
-  extends Pick<BusinessData, "phones" | "openedOn" | "street" | "neighborhood"> {
+  extends Pick<BusinessData, "phones" | "openedOn" | "street" | "neighborhood" | "emailAccountant"> {
   siteClass: SiteClass;
   sources: Source[];
 }
@@ -27,7 +27,13 @@ export function scoreBusiness(input: ScoreInput, now = new Date()) {
     "Aberta recentemente",
     W.abertaRecentemente,
   );
-  add(input.phones.some((p) => p.accountant), "Telefone provável de contador", W.telefoneDeContador);
+  const accountantPhone = input.phones.some((p) => p.accountant);
+  // Um desconto só, mesmo com telefone e e-mail de contador.
+  add(
+    accountantPhone || Boolean(input.emailAccountant),
+    `${accountantPhone ? "Telefone" : "E-mail"} provável de contador`,
+    W.telefoneDeContador,
+  );
   add(input.phones.length === 0, "Sem telefone", W.semTelefone);
   add(!input.street && !input.neighborhood, "Sem endereço", W.semEndereco);
 

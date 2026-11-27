@@ -8,6 +8,10 @@ export const metadata: Metadata = { title: "Buscar" };
 
 export default async function SearchPage() {
   const [niches, settings] = await Promise.all([listNiches(), getSettings()]);
+  const available = [
+    settings.source_osm_enabled && ("osm" as const),
+    settings.source_cnpj_enabled && ("cnpj" as const),
+  ].filter((s) => s !== false);
 
   return (
     <>
@@ -17,17 +21,18 @@ export default async function SearchPage() {
           <History aria-hidden className="size-4" /> Histórico
         </Link>
       </div>
-      {settings.source_osm_enabled ? (
+      {available.length > 0 ? (
         <SearchForm
           niches={niches.map(({ slug, name, category_slug, category_name }) => ({
             slug, name, category_slug, category_name,
           }))}
+          available={available}
           endpoint={settings.overpass_url}
           timeoutSeconds={settings.overpass_timeout_seconds}
         />
       ) : (
         <p className="card">
-          A fonte OpenStreetMap está desligada. Ligue em{" "}
+          Todas as fontes estão desligadas. Ligue uma em{" "}
           <Link href="/configuracoes" className="underline">Ajustes</Link>.
         </p>
       )}

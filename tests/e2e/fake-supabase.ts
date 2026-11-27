@@ -100,6 +100,25 @@ async function main() {
      (3550308, 'São Paulo', 'sao paulo', 'SP', 'Sudeste')`,
   );
 
+  const pet = (cnpj: number, name: string, extra: object) => ({
+    cnpj: String(cnpj).padStart(14, "0"), root: String(cnpj).padStart(8, "0"), name, legal_name: null,
+    niche_slugs: ["pet-shop"], main_cnae: "4789004", uf: "RJ", ibge_code: 3303302,
+    street: "Rua da Receita", house_number: "5", complement: null, neighborhood: "Centro",
+    neighborhood_key: "centro", postcode: null, phones: [], accountant_phones: [], email: null,
+    accountant_email: false, opened_on: "2025-05-10", root_branches: 1, name_companies: 1,
+    reference: "2026-11", ...extra,
+  });
+  await ctx.db.query(
+    "insert into cnpj_establishments select * from jsonb_populate_recordset(null::cnpj_establishments, $1::jsonb)",
+    [JSON.stringify([
+      pet(1, "Pet Feliz", { phones: ["21955550001"] }),
+      pet(2, "Bicho Bom", {
+        ibge_code: 3304557, street: "Avenida Contábil Longa", phones: ["21955550002"],
+        accountant_phones: ["21955550002"], opened_on: "2024-02-01",
+      }),
+    ])],
+  );
+
   type Role = { role: "anon" | "authenticated" | "service_role"; userId: string };
 
   function roleOf(request: IncomingMessage): Role {
@@ -316,6 +335,13 @@ async function main() {
 
     const url = new URL(request.url ?? "/", "http://localhost");
     if (url.pathname === "/saude") return response.writeHead(200).end("ok");
+    if (url.pathname === "/nominatim") {
+      // Um ponto diferente para cada endereço.
+      const shift = (url.searchParams.get("street")?.length ?? 0) / 1000;
+      return response
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify([{ lat: String(-22.88 - shift), lon: "-43.1" }]));
+    }
 
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);

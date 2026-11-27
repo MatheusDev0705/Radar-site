@@ -56,6 +56,8 @@ test("lead: etapas, kanban, nota, valores, CSV e exclusão", async ({ page }) =>
   await page.goto("/leads?visao=colunas");
   const column = (name: string) => page.getByRole("region", { name, exact: true });
   await expect(column("Respondeu").getByRole("listitem", { name: "Padaria Alfa" })).toBeVisible();
+  // Deixa origem e destino no meio da área: perto da borda ela rola sozinha.
+  await column("Respondeu").evaluate((el) => el.scrollIntoView({ inline: "start", block: "nearest" }));
   const handle = page.getByRole("button", { name: "Arrastar Padaria Alfa" });
   const from = (await handle.boundingBox())!;
   const to = (await column("Negociando").boundingBox())!;

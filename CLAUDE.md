@@ -67,6 +67,14 @@ o hash é recalculado sozinho, mas scripts com dados interpolados não funcionam
 `dashboard_data()` traz leads, eventos e visitas; as contas ficam em `lib/dashboard.ts`
 (puro, no fuso de Brasília). Gráficos: um por medida, uma cor (`--color-chart`).
 
+## CNPJ
+
+ETL em `scripts/cnpj/` (3 passadas; `pipeline.ts` é testado com zips fictícios). Pasta
+pública e layout conferidos em 11/2026. CNPJ é texto (pode ter letras). No app, o
+navegador chama `/api/searches/[id]/cnpj` em lotes de 300, até 3.000 empresas.
+Geocodificação: `/api/geocode`, uma por chamada, com fila no banco. Não aumentar
+os limites sem rever a política do Nominatim.
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

@@ -17,7 +17,8 @@ import { TILES } from "./tiles";
 type Outline = Parameters<typeof GeoJSON>[0]["data"];
 
 export interface MapArea {
-  ibgeCode: number;
+  /** Nulo na busca do estado inteiro. */
+  ibgeCode: number | null;
   region: Region;
   /** Contornos dos bairros pesquisados. */
   neighborhoods: MultiPolygon[];

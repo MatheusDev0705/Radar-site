@@ -1,0 +1,21 @@
+{
+  "_ajuda": "Municípios cujo nome na tabela da Receita difere do IBGE. Chave: UF|nome sem acento. Conferido com o arquivo de 11/2026.",
+  "aliases": {
+    "BA|muquem de sao francisco": 2922250,
+    "MA|governador edison lobao": 2104552,
+    "MG|amparo da serra": 3102506,
+    "MG|brasopolis": 3108909,
+    "MT|santo antonio do leverger": 5107800,
+    "PA|eldorado dos carajas": 1502954,
+    "PA|santa isabel do para": 1506500,
+    "RJ|parati": 3303807,
+    "RN|ares": 2401206,
+    "RN|boa saude": 2405306,
+    "RR|sao luiz": 1400605,
+    "SC|balneario de picarras": 4212809,
+    "SE|amparo de sao francisco": 2800100,
+    "TO|couto de magalhaes": 1706001,
+    "TO|fortaleza do tabocao": 1708254,
+    "TO|sao valerio da natividade": 1720499
+  }
+}

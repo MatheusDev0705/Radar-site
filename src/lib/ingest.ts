@@ -22,7 +22,9 @@ export type SaveRow = ReturnType<typeof toRow>;
 
 interface Entry {
   id: string;
+  ibgeCode: number;
   nicheSlug: string;
+  chainHint: string | null;
   data: Matchable;
   stored: Business | null;
   matchedNiches: Set<string>;
@@ -41,6 +43,7 @@ export function fromStored(b: Business): Matchable {
     lat: b.lat,
     lon: b.lon,
     email: b.email,
+    emailAccountant: b.email_accountant,
     website: b.website,
     links: b.links,
     cnpj: b.cnpj,
@@ -61,6 +64,8 @@ function toRow(entry: Entry, context: IngestContext) {
   const { data, stored } = entry;
   const sources = [...new Set(data.externalIds.map((id) => id.split(":")[0] as Source))].sort();
 
+  // E-mail de contador não diz nada sobre o site da empresa.
+  const email = data.emailAccountant ? null : data.email;
   // O resultado da conferência do domínio vale enquanto o e-mail não mudar.
   const checked =
     stored?.domain_checked_at && ownEmailDomain(stored.email) === ownEmailDomain(data.email)
@@ -69,10 +74,11 @@ function toRow(entry: Entry, context: IngestContext) {
   const classification = classifySite({
     website: data.website,
     links: data.links,
-    email: data.email,
+    email,
     domainOpensSite: checked ? stored!.site_class === "site" && !stored!.website : null,
   });
-  const chain = context.chainReason(data, entry.nicheSlug) ?? stored?.chain_reason ?? null;
+  const chain =
+    context.chainReason(data, entry.nicheSlug) ?? entry.chainHint ?? stored?.chain_reason ?? null;
   const { score, parts } = scoreBusiness({
     ...data,
     siteClass: classification.siteClass,
@@ -81,7 +87,7 @@ function toRow(entry: Entry, context: IngestContext) {
 
   return {
     id: entry.id,
-    ibge_code: context.ibgeCode,
+    ibge_code: entry.ibgeCode,
     niche_slug: entry.nicheSlug,
     name: data.name,
     street: data.street,
@@ -92,6 +98,7 @@ function toRow(entry: Entry, context: IngestContext) {
     lat: data.lat,
     lon: data.lon,
     email: data.email,
+    email_accountant: Boolean(data.emailAccountant),
     website: data.website,
     links: data.links,
     cnpj: data.cnpj,
@@ -136,7 +143,9 @@ function withNeighborhood<T extends BusinessData>(data: T, neighborhoods: Neighb
 export function planIngest(candidates: Candidate[], stored: Business[], context: IngestContext) {
   const entries: Entry[] = stored.map((b) => ({
     id: b.id,
+    ibgeCode: b.ibge_code,
     nicheSlug: b.niche_slug,
+    chainHint: null,
     data: fromStored(b),
     stored: b,
     matchedNiches: new Set(),
@@ -152,20 +161,24 @@ export function planIngest(candidates: Candidate[], stored: Business[], context:
     const wanted = candidate.nicheSlugs.filter((n) => context.wantedNiches.includes(n));
     if (wanted.length === 0) continue;
 
-    const externalId = `osm:${candidate.externalId}`;
+    const externalId = `${candidate.source}:${candidate.externalId}`;
+    const ibgeCode = candidate.ibgeCode ?? context.ibgeCode;
     const incoming: Matchable = {
       ...withNeighborhood(candidate, context.neighborhoods),
       externalIds: [externalId],
     };
     const known = byExternalId.get(externalId);
-    let entry = known ?? entries.find((e) => isSameBusiness(e.data, incoming));
+    let entry =
+      known ?? entries.find((e) => e.ibgeCode === ibgeCode && isSameBusiness(e.data, incoming));
 
     if (entry) {
       entry.data = mergeBusiness(entry.data, incoming, Boolean(known));
     } else {
       entry = {
         id: context.newId(),
+        ibgeCode,
         nicheSlug: wanted[0],
+        chainHint: null,
         data: incoming,
         stored: null,
         matchedNiches: new Set(),
@@ -176,11 +189,12 @@ export function planIngest(candidates: Candidate[], stored: Business[], context:
     }
     byExternalId.set(externalId, entry);
     entry.touched = true;
+    entry.chainHint ??= candidate.chainHint ?? null;
     wanted.forEach((n) => entry.matchedNiches.add(n));
     entry.newSources.push({
-      source: "osm",
+      source: candidate.source,
       external_id: candidate.externalId,
-      data: { tags: candidate.tags },
+      data: candidate.raw,
     });
   }
 

@@ -2,11 +2,13 @@ import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import brands from "@data/redes.json";
 import publicBrands from "@data/redes-nsi.json";
-import type { Business, SiteClass } from "@/lib/business";
+import type { Business, SiteClass, Source } from "@/lib/business";
 import { createChainDetector } from "@/lib/chains";
+import { cityKey } from "@/lib/cnpj/parse";
+import { cnpjCandidate, type CnpjRecord } from "@/lib/cnpj/candidate";
 import { fromStored, planIngest } from "@/lib/ingest";
 import type { NicheRow } from "@/lib/niche-rows";
-import { toCandidate } from "@/lib/osm-candidate";
+import { toCandidate, type Candidate } from "@/lib/osm-candidate";
 import type { Neighborhood, OverpassElement, Region } from "@/lib/overpass";
 import { scoreBusiness } from "@/lib/score";
 import { classifySite, ownEmailDomain } from "@/lib/site-class";
@@ -20,20 +22,28 @@ const detectChain = createChainDetector({
   ignore: brands.ignore,
 });
 
+/** Lote lido da base do CNPJ a cada chamada. */
+export const CNPJ_BATCH = 300;
+/** Teto por busca, para a tela continuar leve no celular. */
+export const CNPJ_LIMIT = 3000;
+
 function regionKey(region: Region): string {
   if (region.type === "city") return "cidade";
+  if (region.type === "state") return `estado:${region.uf}`;
   if (region.type === "neighborhoods") {
     return `bairros:${region.items.map((i) => i.id).sort((a, b) => a - b).join(",")}`;
   }
   return `raio:${region.lat.toFixed(4)},${region.lon.toFixed(4)},${region.meters}`;
 }
 
-export const cacheKey = (ibgeCode: number, niche: string, region: Region) =>
-  createHash("sha256").update(`v1|osm|${ibgeCode}|${niche}|${regionKey(region)}`).digest("hex");
+export const cacheKey = (ibgeCode: number | null, niche: string, region: Region, source: Source) =>
+  createHash("sha256")
+    .update(`v1|${source}|${ibgeCode ?? ""}|${niche}|${regionKey(region)}`)
+    .digest("hex");
 
 export interface SearchRecord {
   id: string;
-  ibge_code: number;
+  ibge_code: number | null;
   niche_slugs: string[];
   region: Region;
   created_at: string;
@@ -42,7 +52,7 @@ export interface SearchRecord {
 export interface SearchItem {
   id: string;
   niche_slug: string;
-  source: string;
+  source: Source;
   status: "pending" | "done" | "error";
   found: number;
   error: string | null;
@@ -60,25 +70,31 @@ export async function loadSearch({ supabase }: Pick<UserContext, "supabase">, id
   return { search: record, items: unwrap(items) as SearchItem[] };
 }
 
-export async function ingestElements(
-  context: UserContext,
-  searchId: string,
-  elements: OverpassElement[],
-) {
-  const { supabase } = context;
+/** Busca e os nichos ainda pendentes de uma fonte. */
+async function pendingSearch(context: UserContext, searchId: string, source: Source) {
   const loaded = await loadSearch(context, searchId);
   if (!loaded) throw new ApiError(404, "Busca não encontrada.");
-  const { search, items } = loaded;
-  const pending = items.filter((i) => i.status !== "done").map((i) => i.niche_slug);
-  if (pending.length === 0) return;
+  const pending = loaded.items
+    .filter((i) => i.source === source && i.status !== "done")
+    .map((i) => i.niche_slug);
+  return { search: loaded.search, pending };
+}
 
+/** Unifica os candidatos com o que já está salvo e grava. */
+async function save(
+  context: UserContext,
+  searchId: string,
+  candidates: (niches: NicheRow[]) => Candidate[],
+  options: { ibgeCodes: number[]; ibgeCode: number; wanted: string[] },
+) {
+  const { supabase } = context;
   const [nicheResult, neighborhoodResult, storedResult] = await Promise.all([
     supabase.from("niches").select("*").order("sort_order"),
     supabase
       .from("neighborhoods")
       .select("osm_id,name,geometry")
-      .eq("ibge_code", search.ibge_code),
-    supabase.rpc("city_businesses", { p_ibge: search.ibge_code }),
+      .in("ibge_code", options.ibgeCodes),
+    supabase.rpc("city_businesses", { p_ibge: options.ibgeCodes }),
   ]);
   const niches = unwrap(nicheResult) as NicheRow[];
   const neighborhoods = (
@@ -86,21 +102,66 @@ export async function ingestElements(
   ).map((n) => ({ id: n.osm_id, name: n.name, geometry: n.geometry }));
   const categoryOf = new Map(niches.map((n) => [n.slug, n.category_slug]));
 
-  const rows = planIngest(
-    elements.map((e) => toCandidate(e, niches)).filter((c) => c !== null),
-    unwrap(storedResult) as Business[],
-    {
-      ibgeCode: search.ibge_code,
-      wantedNiches: pending,
-      neighborhoods,
-      chainReason: (business, niche) => detectChain(business, categoryOf.get(niche) ?? ""),
-      hash: blockHash,
-      newId: randomUUID,
-    },
-  );
+  const rows = planIngest(candidates(niches), unwrap(storedResult) as Business[], {
+    ibgeCode: options.ibgeCode,
+    wantedNiches: options.wanted,
+    // Contornos de uma cidade só servem para ela.
+    neighborhoods: options.ibgeCodes.length === 1 ? neighborhoods : [],
+    chainReason: (business, niche) => detectChain(business, categoryOf.get(niche) ?? ""),
+    hash: blockHash,
+    newId: randomUUID,
+  });
   if (rows.length > 0) {
     unwrap(await supabase.rpc("save_businesses", { p_search: searchId, p_businesses: rows }));
   }
+}
+
+export async function ingestElements(
+  context: UserContext,
+  searchId: string,
+  elements: OverpassElement[],
+) {
+  const { search, pending } = await pendingSearch(context, searchId, "osm");
+  if (pending.length === 0 || search.ibge_code === null) return;
+  await save(
+    context,
+    searchId,
+    (niches) => elements.map((e) => toCandidate(e, niches)).filter((c) => c !== null),
+    { ibgeCodes: [search.ibge_code], ibgeCode: search.ibge_code, wanted: pending },
+  );
+}
+
+/** Processa um lote da base do CNPJ. O navegador chama até terminar. */
+export async function ingestCnpj(context: UserContext, searchId: string, offset: number) {
+  const { search, pending } = await pendingSearch(context, searchId, "cnpj");
+  if (pending.length === 0) return { processed: offset, done: true };
+
+  const records = unwrap(
+    await context.supabase.rpc("cnpj_candidates", {
+      p_search: searchId,
+      p_neighborhoods:
+        search.region.type === "neighborhoods"
+          ? search.region.items.map((i) => cityKey(i.name))
+          : null,
+      p_offset: offset,
+      p_limit: CNPJ_BATCH,
+    }),
+  ) as CnpjRecord[];
+
+  if (records.length > 0) {
+    const ibgeCodes = [...new Set(records.map((r) => r.ibge_code))];
+    await save(context, searchId, () => records.map(cnpjCandidate), {
+      ibgeCodes,
+      ibgeCode: ibgeCodes[0],
+      wanted: pending,
+    });
+  }
+  const processed = offset + records.length;
+  return {
+    processed,
+    done: records.length < CNPJ_BATCH || processed >= CNPJ_LIMIT,
+    truncated: processed >= CNPJ_LIMIT,
+  };
 }
 
 /** Confere alguns domínios de e-mail por vez, para caber no tempo da função. */
@@ -113,9 +174,10 @@ export async function verifyDomains({ supabase }: UserContext, searchId: string,
   const updated = await Promise.all(
     pending.slice(0, batch).map(async (business) => {
       const data = fromStored(business);
-      const domain = ownEmailDomain(data.email);
+      const email = data.emailAccountant ? null : data.email;
+      const domain = ownEmailDomain(email);
       const opens = domain ? await domainOpensSite(domain) : false;
-      const classification = classifySite({ ...data, domainOpensSite: opens });
+      const classification = classifySite({ ...data, email, domainOpensSite: opens });
       const { score, parts } = scoreBusiness({
         ...data,
         siteClass: classification.siteClass,

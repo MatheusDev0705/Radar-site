@@ -4,6 +4,8 @@ import { assembleRings, simplifyRing, type MultiPolygon, type Ring } from "./geo
 
 export const regionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("city") }),
+  // Estado inteiro: só na fonte CNPJ.
+  z.object({ type: z.literal("state"), uf: z.string().regex(/^[A-Z]{2}$/) }),
   z.object({
     type: z.literal("neighborhoods"),
     items: z
@@ -22,6 +24,7 @@ export type Region = z.infer<typeof regionSchema>;
 
 export function describeRegion(region: Region): string {
   if (region.type === "city") return "Cidade inteira";
+  if (region.type === "state") return `Estado inteiro (${region.uf})`;
   if (region.type === "neighborhoods") return region.items.map((i) => i.name).join(", ");
   const km = (region.meters / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   return `Raio de ${km} km`;
@@ -90,6 +93,9 @@ export function buildSearchQuery(options: QueryOptions): string {
   let setup = "";
   let scope: string;
 
+  if (region.type === "state") {
+    throw new Error("A busca no estado inteiro só vale para a fonte CNPJ.");
+  }
   if (region.type === "radius") {
     scope = `(around:${region.meters},${region.lat},${region.lon})`;
   } else if (region.type === "neighborhoods") {

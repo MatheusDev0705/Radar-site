@@ -14,7 +14,8 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 | 5. Gerador de site | **Só o modelo de oficina**; os outros 9 esperam sua aprovação |
 | 6. Link de prévia com contador | Pronta |
 | 7. Painel de vendas | Pronta |
-| 8 e 9 | Ainda não feitas |
+| 8. Fonte CNPJ: carga, unificação, contador e localização sob demanda | Código pronto; **a carga ainda não foi rodada** |
+| 9. Google Places | Ainda não feita |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
 referência. Veja [o relatório](docs/teste-zona-norte.md).
@@ -103,6 +104,59 @@ No editor do site, **Publicar prévia** cria o link `/p/<código>` (validade pad
 30 dias). O contador roda no navegador, ignora robôs (inclusive o do WhatsApp) e as
 suas visitas quando você está logado. Não guarda IP: só um hash que muda todo dia.
 Em produção, o servidor precisa da variável `SUPABASE_SECRET_KEY`.
+
+## Fonte CNPJ (Receita Federal)
+
+Os arquivos vêm da pasta pública da Receita, atualizada todo mês, e a carga roda na
+sua máquina. Layout oficial: <https://www.gov.br/receitafederal/dados/cnpj-metadados.pdf>.
+
+```
+npm run cnpj:estimar -- --uf RJ --anos 5     # só lê e estima; não grava nada
+npm run cnpj:carga   -- --uf RJ --anos 5     # baixa e processa; não grava no banco
+npm run cnpj:carga   -- --uf RJ --anos 5 --confirmar
+```
+
+Depois, ligue **CNPJ da Receita Federal** em Ajustes.
+
+**Tamanho** (estimado em 27/11/2026, com o arquivo de 11/2026, RJ e 5 anos):
+
+| Item | Estimativa |
+|---|---|
+| Empresas no filtro | cerca de 200 mil (97% com telefone) |
+| Download e disco | 6,86 GB na pasta `dados-cnpj/` (pode apagar depois) |
+| Banco | cerca de 100 MB (plano grátis: 500 MB no total) |
+
+A estimativa do banco usa 500 bytes por linha (415 medidos com dados fictícios).
+Cada recarga mensal ocupa espaço extra por algum tempo.
+
+Opções: `--uf RJ,SP`, `--anos 0` (qualquer data), `--secundarios`, `--mes aaaa-mm`.
+
+O que a carga faz:
+
+- só estabelecimentos ativos, com CNAE de algum nicho;
+- tira CPF dos nomes e descarta e-mail com CPF; **não baixa o arquivo de sócios**;
+- telefone ou e-mail em 5 ou mais empresas: "provável contador";
+- mesma raiz com 3 ou mais estabelecimentos ativos, ou mesmo nome fantasia em 3 ou
+  mais empresas no estado: rede;
+- converte o código de município da Receita para o do IBGE e lista os que sobrarem.
+
+A base não tem coordenadas. Uma empresa do CNPJ só é unida a uma do OpenStreetMap
+pelo telefone ou CNPJ, porque a união por nome exige a distância.
+
+### Localização no mapa (Nominatim)
+
+O Radar usa o serviço público do OpenStreetMap, que tem uma
+[política de uso](https://operations.osmfoundation.org/policies/nominatim/) rígida:
+
+- no máximo **1 consulta por segundo** para o aplicativo inteiro;
+- identificação obrigatória do aplicativo (`NOMINATIM_USER_AGENT`);
+- resultados guardados em cache;
+- **proibido** consultar em massa, fazer consultas sistemáticas, autocompletar ou revender
+  resultados.
+
+Por isso o Radar localiza só ao abrir a empresa e, no mapa, 10 por vez (limite de 300
+por dia). Se precisar de volume, troque o serviço (`NOMINATIM_URL`) por uma instância
+própria ou um provedor contratado.
 
 ## Editar os nichos
 

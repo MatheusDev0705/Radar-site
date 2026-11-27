@@ -9,12 +9,10 @@ import type { ContactContext } from "@/server/messaging";
 
 export function BusinessView({
   initial,
-  city,
   contact,
   inLead = false,
 }: {
   initial: Business;
-  city: string;
   contact: ContactContext;
   /** Na tela do lead, mudanças atualizam o histórico. */
   inLead?: boolean;
@@ -25,7 +23,6 @@ export function BusinessView({
     <ContactProvider value={contact}>
       <BusinessCard
         business={business}
-        city={city}
         detail
         inLead={inLead}
         onChange={(next) => {

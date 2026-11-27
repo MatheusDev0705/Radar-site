@@ -15,7 +15,9 @@
     "relatorio:cnae": "node --import tsx scripts/cnae-report.ts",
     "check": "npm run lint && npm run typecheck && npm test",
     "db:push": "supabase db push --remote",
-    "gerar:redes": "node --import tsx scripts/generate-brands.ts"
+    "gerar:redes": "node --import tsx scripts/generate-brands.ts",
+    "cnpj:estimar": "node --env-file-if-exists=.env.local --import tsx scripts/cnpj/estimate.ts",
+    "cnpj:carga": "node --max-old-space-size=4096 --env-file-if-exists=.env.local --import tsx scripts/cnpj/load.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

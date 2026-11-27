@@ -1,15 +1,20 @@
-import type { BusinessData } from "./business";
+import type { BusinessData, Source } from "./business";
 import { matchNiches, type MatchableNiche } from "./niche-match";
 import type { OverpassElement } from "./overpass";
 import { normalizePhone, type Phone } from "./phone";
 import { socialName, toUrl } from "./site-class";
 
+/** Empresa como chega de uma fonte, antes de unificar. */
 export interface Candidate extends BusinessData {
+  source: Source;
   externalId: string;
   nicheSlugs: string[];
-  /** Cidade informada no endereço, quando houver. */
-  city: string | null;
-  tags: Record<string, string>;
+  /** Município, quando a busca não é de um só (fonte CNPJ). */
+  ibgeCode?: number;
+  /** Motivo de rede calculado pela própria fonte. */
+  chainHint?: string | null;
+  /** Dados originais guardados junto da origem. */
+  raw: object;
 }
 
 const first = (tags: Record<string, string>, keys: string[]) =>
@@ -71,6 +76,7 @@ export function toCandidate(element: OverpassElement, niches: MatchableNiche[]):
   const point = element.center ?? (element.lat !== undefined ? { lat: element.lat, lon: element.lon! } : null);
 
   return {
+    source: "osm",
     externalId: `${element.type}/${element.id}`,
     nicheSlugs,
     name: name.slice(0, 200),
@@ -79,7 +85,6 @@ export function toCandidate(element: OverpassElement, niches: MatchableNiche[]):
     complement: first(tags, ["addr:unit"]),
     neighborhood: first(tags, ["addr:suburb", "addr:neighbourhood", "addr:quarter"]),
     postcode: first(tags, ["addr:postcode"]),
-    city: first(tags, ["addr:city"]),
     lat: point?.lat ?? null,
     lon: point?.lon ?? null,
     email: first(tags, ["email", "contact:email"])?.split(";")[0].trim() ?? null,
@@ -89,6 +94,6 @@ export function toCandidate(element: OverpassElement, niches: MatchableNiche[]):
     openedOn: null,
     phones: phonesOf(tags),
     brand: first(tags, ["brand", "brand:wikidata"]),
-    tags,
+    raw: { tags },
   };
 }

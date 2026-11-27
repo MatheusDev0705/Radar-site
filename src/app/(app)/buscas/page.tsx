@@ -26,7 +26,7 @@ export default async function HistoryPage() {
     supabase
       .from("municipalities")
       .select("ibge_code,name,uf")
-      .in("ibge_code", [...new Set(searches.map((s) => s.ibge_code))]),
+      .in("ibge_code", [...new Set(searches.map((s) => s.ibge_code).filter((c) => c !== null))]),
     supabase.from("search_items").select("*").in("search_id", searches.map((s) => s.id)),
   ]);
   const cities = new Map(
@@ -55,7 +55,9 @@ export default async function HistoryPage() {
           return (
             <li key={search.id} className="card flex items-start gap-3">
               <Link href={`/buscas/${search.id}`} className="min-w-0 flex-1">
-                <p className="font-bold">{cities.get(search.ibge_code)}</p>
+                <p className="font-bold">
+                  {search.ibge_code === null ? describeRegion(search.region) : cities.get(search.ibge_code)}
+                </p>
                 <p className="text-sm">
                   {search.niche_slugs.map((s) => nicheName.get(s) ?? s).join(", ")}
                 </p>

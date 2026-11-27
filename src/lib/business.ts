@@ -71,6 +71,8 @@ export interface BusinessData {
   phones: BusinessPhone[];
   /** Marca informada pela fonte (OSM: brand ou brand:wikidata). */
   brand: string | null;
+  /** E-mail repetido em vários CNPJs: não é da empresa. */
+  emailAccountant?: boolean;
 }
 
 /** Linha devolvida pelo banco (função business_to_json). */
@@ -87,6 +89,7 @@ export interface Business {
   lat: number | null;
   lon: number | null;
   email: string | null;
+  email_accountant?: boolean;
   website: string | null;
   links: string[];
   cnpj: string | null;
@@ -106,6 +109,9 @@ export interface Business {
   blocked: boolean;
   /** Código da prévia no ar, se houver. */
   preview_code?: string | null;
+  city_name?: string;
+  uf?: string;
+  geocoded_at?: string | null;
   created_at: string;
 }
 
