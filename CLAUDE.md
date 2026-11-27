@@ -36,6 +36,11 @@ grava. Listas vêm de `search_businesses`, que já tira as bloqueadas.
 Toda empresa passa por `business_to_json`: ao criar coluna nova, ela aparece no tipo
 `Business` e precisa entrar em `save_businesses` e `lib/ingest.ts`.
 
+## Mapa
+
+Leaflet só no navegador (`next/dynamic` com `ssr: false`). Nos testes, tiles e contorno
+são simulados (`tests/e2e/map-fixture.ts`).
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

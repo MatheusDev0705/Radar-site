@@ -5,6 +5,7 @@ import { ResultsView } from "@/components/results/results-view";
 import { SearchRunner } from "@/components/search/search-runner";
 import type { Business } from "@/lib/business";
 import { formatDateTime } from "@/lib/dates";
+import type { MultiPolygon } from "@/lib/geo";
 import { describeRegion } from "@/lib/overpass";
 import { requireUser } from "@/server/auth";
 import { getSettings, listNiches, unwrap } from "@/server/data";
@@ -34,6 +35,16 @@ export default async function SearchResultsPage({ params }: PageProps<"/buscas/[
   const pending = items.filter((i) => i.status !== "done");
   const nicheName = new Map(niches.map((n) => [n.slug, n.name]));
   const cachedAt = items.find((i) => i.from_cache)?.fetched_at;
+
+  const outlines =
+    search.region.type === "neighborhoods"
+      ? (unwrap(
+          await context.supabase
+            .from("neighborhoods")
+            .select("geometry")
+            .in("osm_id", search.region.items.map((i) => i.id)),
+        ) as { geometry: MultiPolygon }[])
+      : [];
 
   return (
     <>
@@ -90,6 +101,11 @@ export default async function SearchResultsPage({ params }: PageProps<"/buscas/[
             city={city.name}
             uf={city.uf}
             origin={search.region.type === "radius" ? search.region : null}
+            area={{
+              ibgeCode: search.ibge_code,
+              region: search.region,
+              neighborhoods: outlines.map((o) => o.geometry),
+            }}
           />
         </ContactProvider>
       )}

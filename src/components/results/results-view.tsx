@@ -1,10 +1,11 @@
 "use client";
 
-import { Download, Plus, SlidersHorizontal } from "lucide-react";
+import { Download, List, Map as MapIcon, Plus, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addToCrm } from "@/app/(app)/crm-actions";
 import { BusinessCard } from "@/components/business/business-card";
 import { useContact } from "@/components/business/contact-provider";
+import type { MapArea } from "@/components/map/results-map";
 import { api } from "@/lib/client-api";
 import type { Business } from "@/lib/business";
 import { businessesToCsv, downloadCsv } from "@/lib/csv";
@@ -16,7 +17,9 @@ import {
   isChain,
   type Filters,
 } from "@/lib/results";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { FiltersPanel } from "./filters-panel";
+import { MapPanel } from "./map-panel";
 import { NoSiteNotice, OsmCredit } from "./notice";
 
 const PAGE = 40;
@@ -27,6 +30,7 @@ export function ResultsView({
   city,
   uf,
   origin,
+  area,
 }: {
   searchId: string;
   initial: Business[];
@@ -34,6 +38,7 @@ export function ResultsView({
   uf: string;
   /** Centro do raio pesquisado, usado para ordenar por distância. */
   origin: { lat: number; lon: number } | null;
+  area: MapArea;
 }) {
   const { niches } = useContact();
   const [businesses, setBusinesses] = useState(initial);
@@ -41,6 +46,8 @@ export function ResultsView({
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
+  const [mobileMap, setMobileMap] = useState(false);
+  const wide = useMediaQuery("(min-width: 1024px)");
   const [verifying, setVerifying] = useState(() =>
     initial.some((b) => b.site_class === "verify" && !b.domain_checked_at),
   );
@@ -119,6 +126,11 @@ export function ResultsView({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  const update = (next: Business) => {
+    replace([next]);
+    if (next.blocked) setMessage(`${next.name} não aparece mais nas buscas.`);
+  };
 
   const chosen = filtered.filter((b) => selected.has(b.id));
   const target = chosen.length > 0 ? chosen : filtered;
@@ -212,10 +224,12 @@ export function ResultsView({
       )}
       {message && <p role="status" className="rounded-xl bg-brand-soft px-3 py-2 font-medium">{message}</p>}
 
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className={`space-y-3 ${mobileMap && !wide ? "hidden" : ""}`}>
       {filtered.length === 0 && (
         <p className="card">Nenhuma empresa com estes filtros.</p>
       )}
-      <ul className="grid items-start gap-3 lg:grid-cols-2">
+      <ul className="space-y-3">
         {visible.map((b) => (
           <li key={b.id}>
             <BusinessCard
@@ -229,12 +243,7 @@ export function ResultsView({
                 else next.delete(b.id);
                 setSelected(next);
               }}
-              onChange={(next) => {
-                replace([next]);
-                if (next.blocked) {
-                  setMessage(`${next.name} não aparece mais nas buscas.`);
-                }
-              }}
+              onChange={update}
             />
           </li>
         ))}
@@ -242,6 +251,27 @@ export function ResultsView({
       {filtered.length > limit && (
         <button ref={sentinel} type="button" className="btn-secondary w-full" onClick={() => setLimit(limit + PAGE)}>
           Mostrar mais
+        </button>
+      )}
+        </div>
+        {(wide || mobileMap) && (
+          <div className="lg:sticky lg:top-4">
+            <MapPanel
+              area={area}
+              businesses={filtered}
+              renderCard={(b) => <BusinessCard business={b} city={city} onChange={update} />}
+            />
+          </div>
+        )}
+      </div>
+      {!wide && (
+        <button
+          type="button"
+          className="btn fixed right-4 bottom-20 z-[1040] shadow-lg"
+          onClick={() => setMobileMap(!mobileMap)}
+        >
+          {mobileMap ? <List aria-hidden className="size-5" /> : <MapIcon aria-hidden className="size-5" />}
+          {mobileMap ? "Ver lista" : "Ver mapa"}
         </button>
       )}
       <OsmCredit />

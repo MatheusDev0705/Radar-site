@@ -9,7 +9,8 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 |---|---|
 | 1. Base: login, layout, configurações, municípios e 59 nichos | Pronta no código; falta ligar ao Supabase |
 | 2. Busca no OpenStreetMap, lista, filtros, pontuação, WhatsApp e CSV | Pronta no código; falta o primeiro deploy |
-| 3 a 9 | Ainda não feitas |
+| 3. Mapa com contornos, agrupamento e cores | Pronta |
+| 4 a 9 | Ainda não feitas |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
 referência. Veja [o relatório](docs/teste-zona-norte.md).
@@ -79,6 +80,12 @@ reabrir. Cada resultado vale por 7 dias.
 Pesos da pontuação: `data/pontuacao.ts`. Redes conhecidas: `data/redes.json`
 (editável) e `data/redes-nsi.json` (gerado por `npm run gerar:redes` a partir do
 name-suggestion-index, licença BSD-3-Clause).
+
+## Mapa
+
+As imagens vêm do OpenStreetMap, que pede uso moderado
+(<https://operations.osmfoundation.org/policies/tiles/>). Para trocar de provedor,
+edite `src/components/map/tiles.ts`.
 
 ## Editar os nichos
 
