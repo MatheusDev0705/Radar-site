@@ -40,6 +40,7 @@ export function BusinessCard({
   city,
   distance,
   detail = false,
+  inLead = false,
   selected,
   onSelect,
   onChange,
@@ -49,6 +50,8 @@ export function BusinessCard({
   distance?: number | null;
   /** Na tela da empresa o nome não é um link. */
   detail?: boolean;
+  /** Já está na tela do lead. */
+  inLead?: boolean;
   selected?: boolean;
   onSelect?: (checked: boolean) => void;
   onChange: (business: Business) => void;
@@ -172,6 +175,11 @@ export function BusinessCard({
       </dl>
 
       <div className="flex flex-wrap gap-2">
+        {b.lead?.id && !inLead && (
+          <Link href={`/leads/${b.lead.id}`} className="btn-secondary text-sm">
+            Abrir no CRM
+          </Link>
+        )}
         {mobile && (
           <WhatsAppButton
             business={b}

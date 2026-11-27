@@ -50,6 +50,7 @@ export function SettingsForm({
         <Field label="Meta do mês (R$)" {...money("monthly_goal_cents", settings.monthly_goal_cents)} />
         <Field label="Limite de mensagens por dia" type="number" inputMode="numeric" min={1} max={500} hint="Você é avisado ao passar." {...field("daily_message_limit", settings.daily_message_limit)} />
         <Field label="Alerta de resposta pendente (horas)" type="number" inputMode="numeric" min={1} max={720} hint="Tempo parado em “Respondeu” até virar alerta." {...field("response_alert_hours", settings.response_alert_hours)} />
+        <Field label="Follow-up depois de (dias)" type="number" inputMode="numeric" min={4} max={7} hint="Um único lembrete após o primeiro contato sem resposta." {...field("followup_days", settings.followup_days)} />
         <p className="self-end text-sm text-muted">
           As mensagens de cada nicho são editadas em{" "}
           <Link href="/nichos" className="underline">

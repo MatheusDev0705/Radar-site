@@ -41,6 +41,12 @@ Toda empresa passa por `business_to_json`: ao criar coluna nova, ela aparece no 
 Leaflet só no navegador (`next/dynamic` com `ssr: false`). Nos testes, tiles e contorno
 são simulados (`tests/e2e/map-fixture.ts`).
 
+## CRM
+
+Mudança de etapa só pela RPC `set_lead_status` (regras de venda, mensalidade, lembrete e
+bloqueio). O lembrete único é criado por gatilho no primeiro `message_sent`. `blocklist`
+não pode ser apagada pelo usuário, e `save_businesses` ignora empresas bloqueadas.
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

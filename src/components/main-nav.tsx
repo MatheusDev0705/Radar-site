@@ -1,12 +1,13 @@
 "use client";
 
-import { House, LayoutGrid, Search, Settings } from "lucide-react";
+import { House, LayoutGrid, Search, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/", label: "Início", icon: House },
   { href: "/buscar", label: "Buscar", icon: Search, also: ["/buscas", "/empresas"] },
+  { href: "/leads", label: "Leads", icon: Users },
   { href: "/nichos", label: "Nichos", icon: LayoutGrid },
   { href: "/configuracoes", label: "Ajustes", icon: Settings },
 ];

@@ -10,7 +10,8 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 | 1. Base: login, layout, configurações, municípios e 59 nichos | Pronta no código; falta ligar ao Supabase |
 | 2. Busca no OpenStreetMap, lista, filtros, pontuação, WhatsApp e CSV | Pronta no código; falta o primeiro deploy |
 | 3. Mapa com contornos, agrupamento e cores | Pronta |
-| 4 a 9 | Ainda não feitas |
+| 4. CRM: lista, colunas, notas, histórico, follow-up e bloqueio | Pronta |
+| 5 a 9 | Ainda não feitas |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
 referência. Veja [o relatório](docs/teste-zona-norte.md).

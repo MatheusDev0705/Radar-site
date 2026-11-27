@@ -52,6 +52,7 @@ describe("settingsSchema", () => {
     monthly_goal_cents: "5.000,00",
     daily_message_limit: "20",
     response_alert_hours: "24",
+    followup_days: "5",
     source_osm_enabled: "on",
     overpass_url: DEFAULT_SETTINGS.overpass_url,
     overpass_timeout_seconds: "60",
