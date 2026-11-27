@@ -41,6 +41,11 @@ export interface Niche {
   /** Nome de um ícone do lucide-react (registrado em src/components/niche-icon.tsx). */
   icon: string;
   osm: OsmSelector[];
+  /**
+   * Para nichos genéricos: mesmo quando um nicho mais específico reconhece a
+   * empresa, ela continua aqui se o nome tiver uma destas palavras.
+   */
+  keepKeywords?: string[];
   cnae: CnaeRule[];
   /** Observação exibida no relatório de revisão do CNAE. */
   cnaeNote?: string;

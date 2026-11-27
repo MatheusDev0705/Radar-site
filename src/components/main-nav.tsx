@@ -1,11 +1,12 @@
 "use client";
 
-import { House, LayoutGrid, Settings } from "lucide-react";
+import { House, LayoutGrid, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/", label: "Início", icon: House },
+  { href: "/buscar", label: "Buscar", icon: Search, also: ["/buscas", "/empresas"] },
   { href: "/nichos", label: "Nichos", icon: LayoutGrid },
   { href: "/configuracoes", label: "Ajustes", icon: Settings },
 ];
@@ -19,8 +20,11 @@ export function MainNav() {
       className="fixed inset-x-0 bottom-0 z-[1100] border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:pb-0"
     >
       <ul className="flex md:gap-1">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        {ITEMS.map(({ href, label, icon: Icon, also = [] }) => {
+          const active =
+            href === "/"
+              ? pathname === "/"
+              : [href, ...also].some((prefix) => pathname.startsWith(prefix));
           return (
             <li key={href} className="flex-1 md:flex-none">
               <Link

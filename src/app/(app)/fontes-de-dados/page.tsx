@@ -10,6 +10,12 @@ const SOURCES = [
     url: "https://www.openstreetmap.org/copyright",
   },
   {
+    name: "name-suggestion-index",
+    credit: "© contribuidores do name-suggestion-index (BSD-3-Clause)",
+    text: "Lista de marcas usada para separar redes e franquias.",
+    url: "https://github.com/osmlab/name-suggestion-index",
+  },
+  {
     name: "IBGE",
     credit: "Fonte: IBGE",
     text: "Lista de municípios, limites territoriais e tabela de atividades (CNAE/CONCLA).",

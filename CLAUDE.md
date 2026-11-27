@@ -26,6 +26,16 @@ A fonte da verdade dos requisitos é `ESPECIFICACAO.md`.
 - `tests/e2e/fake-supabase.ts` simula o Supabase sobre PGlite. Ao usar um recurso novo
   da API (operador, upload etc.), estender o simulador.
 
+## Fluxo da busca
+
+`create_search` (RPC) cria itens por nicho e reaproveita o cache de 7 dias. O navegador
+(`SearchRunner` + `lib/run-search.ts`) consulta a Overpass e envia lotes para
+`/api/searches/[id]/ingest`; `lib/ingest.ts` (puro) unifica e classifica; `save_businesses`
+grava. Listas vêm de `search_businesses`, que já tira as bloqueadas.
+
+Toda empresa passa por `business_to_json`: ao criar coluna nova, ela aparece no tipo
+`Business` e precisa entrar em `save_businesses` e `lib/ingest.ts`.
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

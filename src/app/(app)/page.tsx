@@ -41,6 +41,9 @@ export default async function HomePage() {
       <h1 className="text-2xl font-bold">
         Olá{settings.display_name ? `, ${settings.display_name}` : ""}!
       </h1>
+      <Link href="/buscar" className="btn w-full sm:w-auto">
+        Buscar empresas
+      </Link>
       <section className="card space-y-4" aria-labelledby="preparo">
         <h2 id="preparo" className="text-lg font-bold">
           Preparação

@@ -8,6 +8,7 @@ export const pets: Category = {
     niche({
       slug: "pet-shop", name: "Pet shop", icon: "PawPrint", template: "pet",
       osm: [tag("shop=pet")],
+      keepKeywords: ["pet shop", "petshop"],
       cnae: cnae("4789004"),
       offer: "os produtos e serviços, o endereço e um botão para pedir pelo WhatsApp",
       services: ["Rações", "Acessórios", "Higiene", "Banho e tosa", "Entrega no bairro"],

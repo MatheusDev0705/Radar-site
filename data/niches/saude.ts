@@ -15,6 +15,7 @@ export const saude: Category = {
     niche({
       slug: "clinica-medica", name: "Clínica médica", icon: "Stethoscope", template: "saude",
       osm: [tag("amenity=clinic"), tag("amenity=doctors")],
+      keepKeywords: ["clinica medica", "policlinica"],
       cnae: cnae("8630503 8630502 8630501"),
       offer: "as especialidades, o endereço com mapa e um botão para agendar pelo WhatsApp",
       services: ["Consultas", "Exames", "Retorno", "Check-up"],

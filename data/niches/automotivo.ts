@@ -8,6 +8,7 @@ export const automotivo: Category = {
     niche({
       slug: "oficina-mecanica", name: "Oficina mecânica", icon: "Wrench", template: "oficina",
       osm: [tag("shop=car_repair")],
+      keepKeywords: ["mecanic"],
       cnae: cnae("4520001"),
       offer: "os serviços da oficina, o endereço e um formulário em que o cliente descreve o problema do carro e a mensagem chega pronta no seu WhatsApp",
       services: ["Revisão geral", "Troca de óleo e filtros", "Freios", "Suspensão", "Motor", "Diagnóstico eletrônico"],

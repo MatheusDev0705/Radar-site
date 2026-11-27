@@ -14,6 +14,7 @@ export const alimentacao: Category = {
     niche({
       slug: "restaurante", name: "Restaurante", icon: "UtensilsCrossed", template: "restaurante",
       osm: [tag("amenity=restaurant")],
+      keepKeywords: ["restaurante"],
       cnae: cnae("5611201"),
       offer: "o cardápio, o endereço com mapa e um botão para pedir ou reservar pelo WhatsApp",
       services: ["Almoço", "Jantar", "Pratos para viagem", "Entrega", "Reservas"],
@@ -21,6 +22,7 @@ export const alimentacao: Category = {
     niche({
       slug: "lanchonete", name: "Lanchonete", icon: "Sandwich", template: "restaurante",
       osm: [tag("amenity=fast_food")],
+      keepKeywords: ["lanchonete"],
       cnae: cnae("5611203"),
       offer: "o cardápio e um botão para o cliente montar o pedido pelo WhatsApp",
       services: ["Lanches", "Salgados", "Sucos", "Retirada no balcão", "Entrega"],

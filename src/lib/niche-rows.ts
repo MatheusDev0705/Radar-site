@@ -8,6 +8,7 @@ export interface NicheRow {
   category_name: string;
   sort_order: number;
   osm_selectors: OsmSelector[];
+  keep_keywords: string[];
   cnae_rules: CnaeRule[];
   message_templates: string[];
   services: string[];
@@ -26,6 +27,7 @@ export function toNicheRows(categories: Category[]): NicheRow[] {
       category_name: category.name,
       sort_order: ++order,
       osm_selectors: n.osm,
+      keep_keywords: n.keepKeywords ?? [],
       cnae_rules: n.cnae,
       message_templates: n.messages,
       services: n.services,

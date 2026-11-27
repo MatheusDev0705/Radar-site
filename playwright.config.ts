@@ -37,6 +37,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: E2E.publishableKey,
         SUPABASE_SECRET_KEY: E2E.secretKey,
+        BLOCKLIST_HASH_SECRET: "chave-de-bloqueio-so-para-testes",
         GOOGLE_PLACES_API_KEY: "",
       },
     },

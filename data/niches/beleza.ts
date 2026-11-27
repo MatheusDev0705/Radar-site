@@ -12,6 +12,7 @@ export const beleza: Category = {
     niche({
       slug: "salao-de-beleza", name: "Salão de beleza", icon: "Scissors", template: "beleza",
       osm: [tag("shop=hairdresser")],
+      keepKeywords: ["salao", "cabeleireir"],
       cnae: cnae("9602501"),
       offer: "os serviços do salão, fotos e um botão para o cliente escolher o serviço e o horário pelo WhatsApp",
       services: ["Corte", "Escova", "Coloração", "Hidratação", "Penteado", "Manicure e pedicure"],
@@ -33,6 +34,7 @@ export const beleza: Category = {
     niche({
       slug: "clinica-de-estetica", name: "Clínica de estética", icon: "Sparkles", template: "beleza",
       osm: [tag("shop=beauty")],
+      keepKeywords: ["estetica"],
       cnae: cnae("9602502"),
       offer: "os procedimentos, o endereço e um botão para agendar uma avaliação pelo WhatsApp",
       services: ["Limpeza de pele", "Massagem modeladora", "Drenagem linfática", "Depilação", "Tratamentos faciais", "Tratamentos corporais"],

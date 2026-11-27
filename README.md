@@ -8,7 +8,11 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 | Fase | Estado |
 |---|---|
 | 1. Base: login, layout, configurações, municípios e 59 nichos | Pronta no código; falta ligar ao Supabase |
-| 2 a 9 | Ainda não feitas |
+| 2. Busca no OpenStreetMap, lista, filtros, pontuação, WhatsApp e CSV | Pronta no código; falta o primeiro deploy |
+| 3 a 9 | Ainda não feitas |
+
+No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
+referência. Veja [o relatório](docs/teste-zona-norte.md).
 
 ## Primeira instalação
 
@@ -24,6 +28,7 @@ npm install
    Guarde a senha do banco.
 2. Copie `.env.example` para `.env.local` e preencha com os valores de
    **Project Settings > API Keys** (URL, chave *publishable* e chave *secret*).
+   Preencha também `BLOCKLIST_HASH_SECRET` com o comando que está no arquivo.
 3. Em **Authentication > Sign In / Providers**, desligue "Allow new users to sign up".
 4. Em **Authentication > Users > Add user**, crie o seu usuário com e-mail e senha,
    marcando a confirmação automática.
@@ -63,6 +68,17 @@ Abra <http://localhost:3000>.
 | `npm run test:e2e` | testes de tela em 390 px (usa o Edge instalado e um banco simulado) |
 | `npm run build` | compilação de produção |
 | `npm run relatorio:cnae` | confere os códigos CNAE e atualiza [o relatório](docs/mapeamento-cnae.md) |
+
+## Como a busca funciona
+
+O seu navegador consulta a Overpass direto, então a espera não depende do limite
+de tempo da hospedagem. Os resultados vão em lotes para o servidor, que classifica,
+unifica e grava. Deixe a tela aberta até terminar; se fechar, a busca recomeça ao
+reabrir. Cada resultado vale por 7 dias.
+
+Pesos da pontuação: `data/pontuacao.ts`. Redes conhecidas: `data/redes.json`
+(editável) e `data/redes-nsi.json` (gerado por `npm run gerar:redes` a partir do
+name-suggestion-index, licença BSD-3-Clause).
 
 ## Editar os nichos
 

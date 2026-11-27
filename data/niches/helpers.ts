@@ -32,6 +32,7 @@ interface NicheInput {
   icon: string;
   template: SiteTemplate;
   osm: OsmSelector[];
+  keepKeywords?: string[];
   cnae: CnaeRule[];
   cnaeNote?: string;
   offer: string;
