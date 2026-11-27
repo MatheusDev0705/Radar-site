@@ -13,7 +13,8 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 | 4. CRM: lista, colunas, notas, histórico, follow-up e bloqueio | Pronta |
 | 5. Gerador de site | **Só o modelo de oficina**; os outros 9 esperam sua aprovação |
 | 6. Link de prévia com contador | Pronta |
-| 7 a 9 | Ainda não feitas |
+| 7. Painel de vendas | Pronta |
+| 8 e 9 | Ainda não feitas |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
 referência. Veja [o relatório](docs/teste-zona-norte.md).

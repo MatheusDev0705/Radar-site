@@ -62,6 +62,11 @@ só pelas funções `public_preview`, `today_salt` e `record_preview_event` (per
 apenas a `service_role`). A CSP libera os dois scripts por hash: ao mudar um script,
 o hash é recalculado sozinho, mas scripts com dados interpolados não funcionam.
 
+## Painel
+
+`dashboard_data()` traz leads, eventos e visitas; as contas ficam em `lib/dashboard.ts`
+(puro, no fuso de Brasília). Gráficos: um por medida, uma cor (`--color-chart`).
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.
