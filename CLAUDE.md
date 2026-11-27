@@ -47,6 +47,14 @@ Mudança de etapa só pela RPC `set_lead_status` (regras de venda, mensalidade, 
 bloqueio). O lembrete único é criado por gatilho no primeiro `message_sent`. `blocklist`
 não pode ser apagada pelo usuário, e `save_businesses` ignora empresas bloqueadas.
 
+## Sites
+
+`lib/site/render.ts` é puro e roda no navegador (editor, download) e no servidor.
+Cada modelo é uma função em `lib/site/templates/`. Os scripts da página são constantes
+(dados vão em JSON à parte) para a prévia liberar só eles por hash na CSP. Todo texto
+passa por `esc`. Nunca preencher dados desconhecidos com invenções.
+Novos modelos: só depois de o dono aprovar o de oficina.
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

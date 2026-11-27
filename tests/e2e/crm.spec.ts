@@ -62,7 +62,9 @@ test("lead: etapas, kanban, nota, valores, CSV e exclusão", async ({ page }) =>
   await page.mouse.move(from.x + 10, from.y + 10);
   await page.mouse.down();
   await page.mouse.move(to.x + 100, to.y + 80, { steps: 12 });
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/leads"));
   await page.mouse.up();
+  await (await saved).finished();
   await expect(column("Negociando").getByRole("listitem", { name: "Padaria Alfa" })).toBeVisible();
   await shot(page, "31-colunas");
   await page.reload();

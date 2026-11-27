@@ -11,7 +11,8 @@ A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 | 2. Busca no OpenStreetMap, lista, filtros, pontuação, WhatsApp e CSV | Pronta no código; falta o primeiro deploy |
 | 3. Mapa com contornos, agrupamento e cores | Pronta |
 | 4. CRM: lista, colunas, notas, histórico, follow-up e bloqueio | Pronta |
-| 5 a 9 | Ainda não feitas |
+| 5. Gerador de site | **Só o modelo de oficina**; os outros 9 esperam sua aprovação |
+| 6 a 9 | Ainda não feitas |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
 referência. Veja [o relatório](docs/teste-zona-norte.md).
@@ -87,6 +88,12 @@ name-suggestion-index, licença BSD-3-Clause).
 As imagens vêm do OpenStreetMap, que pede uso moderado
 (<https://operations.osmfoundation.org/policies/tiles/>). Para trocar de provedor,
 edite `src/components/map/tiles.ts`.
+
+## Gerador de site
+
+No lead, toque em **Criar site**. O gerador usa só os dados da empresa; o que não é
+conhecido aparece em amarelo como "Preencher". Para ver o modelo antes de aprovar:
+crie o site de um lead de oficina e abra **Ver site**.
 
 ## Editar os nichos
 

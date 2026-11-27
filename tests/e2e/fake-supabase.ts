@@ -235,6 +235,50 @@ async function main() {
     return { status: 405, data: { message: "método não suportado" } };
   }
 
+  const files = new Map<string, { bytes: Buffer; type: string }>();
+
+  /** Envio, leitura pública e exclusão de arquivos. */
+  async function storage(request: IncomingMessage, url: URL, raw: Buffer, response: ServerResponse) {
+    const path = decodeURIComponent(url.pathname.replace("/storage/v1/object/", ""));
+    if (request.method === "GET" && path.startsWith("public/")) {
+      const file = files.get(path.slice("public/".length));
+      if (!file) return response.writeHead(404).end();
+      return response.writeHead(200, { "content-type": file.type }).end(file.bytes);
+    }
+    const who = roleOf(request);
+    const [bucket, ...rest] = path.split("/");
+    if (request.method === "POST" && bucket === "list") {
+      const { prefix } = JSON.parse(raw.toString()) as { prefix: string };
+      const rows = await query<{ name: string }>(
+        who, "select name from storage.objects where bucket_id = $1 and name like $2",
+        [rest[0], `${prefix}/%`],
+      );
+      const items = rows.map((r) => ({ name: r.name.slice(prefix.length + 1) }));
+      return response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(items));
+    }
+    if (request.method === "POST") {
+      const type = String(request.headers["content-type"]);
+      const { rows } = await ctx.db.query<{ file_size_limit: number; allowed_mime_types: string[] }>(
+        "select * from storage.buckets where id = $1", [bucket],
+      );
+      if (!rows[0] || raw.length > Number(rows[0].file_size_limit) || !rows[0].allowed_mime_types.includes(type)) {
+        throw new Error("arquivo recusado pelo bucket");
+      }
+      await query(who, "insert into storage.objects (bucket_id, name) values ($1, $2)", [bucket, rest.join("/")]);
+      files.set(path, { bytes: raw, type });
+      return response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ Key: path }));
+    }
+    if (request.method === "DELETE") {
+      const { prefixes } = JSON.parse(raw.toString()) as { prefixes: string[] };
+      for (const name of prefixes) {
+        const removed = await query(who, "delete from storage.objects where bucket_id = $1 and name = $2 returning id", [bucket, name]);
+        if (removed.length) files.delete(`${bucket}/${name}`);
+      }
+      return response.writeHead(200, { "content-type": "application/json" }).end("[]");
+    }
+    return response.writeHead(404).end();
+  }
+
   const user = { id: userId, aud: "authenticated", role: "authenticated", email: E2E.email, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
 
   function auth(request: IncomingMessage, url: URL, body: Record<string, string> | null) {
@@ -275,10 +319,12 @@ async function main() {
 
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);
-    const text = Buffer.concat(chunks).toString("utf8");
+    const raw = Buffer.concat(chunks);
+    const text = raw.toString("utf8");
 
     let result: { status: number; data: unknown; headers?: Record<string, string> };
     try {
+      if (url.pathname.startsWith("/storage/")) return await storage(request, url, raw, response);
       const body = text ? JSON.parse(text) : null;
       result = url.pathname.startsWith("/auth/")
         ? auth(request, url, body)

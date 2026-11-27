@@ -9,6 +9,7 @@ import { LEAD_STATUSES } from "@/lib/business";
 import { parseTags } from "@/lib/crm";
 import { parseBRL } from "@/lib/money";
 import { requireUser } from "@/server/auth";
+import { removeSiteFiles } from "@/server/sites";
 
 const uuid = z.uuid();
 const FAILED = "Não deu para salvar. Confira sua internet e tente de novo.";
@@ -107,7 +108,8 @@ export async function addNote(id: string, _previous: FormState, formData: FormDa
 
 /** Tira do CRM sem bloquear a empresa. */
 export async function removeLead(id: string) {
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
+  await removeSiteFiles(supabase, userId, [uuid.parse(id)]);
   const { error } = await supabase.from("leads").delete().eq("id", uuid.parse(id));
   if (error) throw new Error(error.message);
   revalidatePath("/leads", "layout");
@@ -115,7 +117,10 @@ export async function removeLead(id: string) {
 }
 
 export async function deleteBusinessData(businessId: string) {
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
+  const leads = await supabase.from("leads").select("id").eq("business_id", uuid.parse(businessId));
+  if (leads.error) throw new Error(leads.error.message);
+  await removeSiteFiles(supabase, userId, leads.data.map((l) => l.id as string));
   const { error } = await supabase.rpc("delete_business", { p_business: uuid.parse(businessId) });
   if (error) throw new Error(error.message);
   revalidatePath("/leads", "layout");

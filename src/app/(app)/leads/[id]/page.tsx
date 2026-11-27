@@ -7,10 +7,11 @@ import { NoSiteNotice, OsmCredit } from "@/components/results/notice";
 import { describeEvent, describeFollowup, type LeadDetail } from "@/lib/crm";
 import { formatDateTime, localDay } from "@/lib/dates";
 import { requireUser } from "@/server/auth";
-import { unwrap } from "@/server/data";
+import { listNiches, unwrap } from "@/server/data";
 import { getContactContext } from "@/server/messaging";
 import { completeAction } from "../actions";
 import { DangerZone, LeadForm, NoteForm, StageControl } from "./lead-forms";
+import { SiteCard } from "./site-card";
 
 export const metadata: Metadata = { title: "Lead" };
 
@@ -20,7 +21,13 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { supabase } = await requireUser();
   const lead = unwrap(await supabase.rpc("get_lead", { p_id: id })) as LeadDetail | null;
   if (!lead) notFound();
-  const contact = await getContactContext();
+  const [contact, niches, siteResult] = await Promise.all([
+    getContactContext(),
+    listNiches(),
+    supabase.from("sites").select("id").eq("lead_id", id).maybeSingle(),
+  ]);
+  const siteId = (unwrap(siteResult) as { id: string } | null)?.id ?? null;
+  const template = niches.find((n) => n.slug === lead.business.niche_slug)!.site_template;
   const followup = describeFollowup(lead, localDay());
 
   return (
@@ -58,6 +65,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         </div>
 
         <div className="space-y-4">
+          <SiteCard leadId={lead.id} siteId={siteId} template={template} />
           <LeadForm lead={lead} />
           <section className="card space-y-3" aria-label="Notas">
             <h2 className="text-lg font-bold">Notas</h2>
