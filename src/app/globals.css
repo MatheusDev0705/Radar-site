@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #10231f;
+  --color-muted: #51645e;
+  --color-paper: #f4f6f2;
+  --color-line: #d8dfd8;
+  --color-brand: #0f6e5c;
+  --color-brand-dark: #0a5043;
+  --color-brand-soft: #e0efe9;
+  --color-signal: #f2a93b;
+  --color-signal-soft: #fdf0d8;
+  --color-danger: #a8321f;
+  --color-danger-soft: #fbe9e6;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white p-4 sm:p-6;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 font-semibold text-ink hover:bg-brand-soft;
+  }
+  /* 16px evita o zoom automático do iPhone ao tocar no campo. */
+  .input {
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink aria-invalid:border-danger;
+  }
+}
