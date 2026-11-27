@@ -10,7 +10,7 @@ import { pipeline } from "node:stream/promises";
 import { createInflateRaw } from "node:zlib";
 import { splitLine } from "../../src/lib/cnpj/parse";
 
-const SHARE = process.env.CNPJ_SHARE_URL ?? "https://arquivos.receitafederal.gov.br/public.php/dav/files/YggdBLfdninEJX9";
+const SHARE = process.env.CNPJ_SHARE_URL || "https://arquivos.receitafederal.gov.br/public.php/dav/files/YggdBLfdninEJX9";
 
 const HELP =
   "Confira o endereço atual em https://dados.gov.br (conjunto CNPJ) e defina CNPJ_SHARE_URL no .env.local.";

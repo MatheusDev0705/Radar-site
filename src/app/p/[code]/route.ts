@@ -1,5 +1,5 @@
 import { renderSite } from "@/lib/site/render";
-import type { SiteContent } from "@/lib/site/types";
+import { siteContentSchema, type SiteContent } from "@/lib/site/types";
 import { CODE, PREVIEW_CSP, visitorUserId } from "@/server/preview";
 import { publicAssets } from "@/server/sites";
 import { adminClient } from "@/server/supabase/admin";
@@ -29,13 +29,15 @@ export async function GET(request: Request, ctx: RouteContext<"/p/[code]">) {
     if (error) throw new Error(error.message);
     preview = data as Preview | null;
   }
-  if (!preview) return new Response(GONE, { status: 404, headers });
+  // O conteúdo vem do banco: só é desenhado se estiver no formato esperado.
+  const content = preview && siteContentSchema.safeParse(preview.content);
+  if (!preview || !content?.success) return new Response(GONE, { status: 404, headers });
 
   // Suas visitas não contam: sem o script, nada é enviado.
   const mine = (await visitorUserId()) === preview.owner_id;
   const origin = new URL(request.url).origin;
-  const html = renderSite(preview.content, {
-    assets: publicAssets(preview.content),
+  const html = renderSite(content.data, {
+    assets: publicAssets(content.data),
     url: `${origin}/p/${code}`,
     preview: {
       ownerName: preview.owner_name,

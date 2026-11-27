@@ -204,18 +204,15 @@ create trigger lead_events_preview after insert on public.lead_events
   for each row when (new.type = 'message_sent')
   execute function public.on_preview_sent();
 
-do $$
-declare f record;
-begin
-  for f in select p.oid::regprocedure as signature from pg_proc p
-    where p.pronamespace = 'public'::regnamespace
-  loop
-    execute format('revoke execute on function %s from public, anon', f.signature);
-    execute format('grant execute on function %s to authenticated, service_role', f.signature);
-  end loop;
-end $$;
+revoke execute on function public.publish_preview(uuid, integer) from public, anon;
+grant execute on function public.publish_preview(uuid, integer) to authenticated, service_role;
+revoke execute on function public.site_stats(uuid) from public, anon;
+grant execute on function public.site_stats(uuid) to authenticated, service_role;
 
 -- Estas só podem ser chamadas pelo servidor.
-revoke execute on function public.today_salt() from authenticated;
-revoke execute on function public.public_preview(text) from authenticated;
-revoke execute on function public.record_preview_event(text, text, text, text) from authenticated;
+revoke execute on function public.today_salt() from public, anon, authenticated;
+grant execute on function public.today_salt() to service_role;
+revoke execute on function public.public_preview(text) from public, anon, authenticated;
+grant execute on function public.public_preview(text) to service_role;
+revoke execute on function public.record_preview_event(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.record_preview_event(text, text, text, text) to service_role;

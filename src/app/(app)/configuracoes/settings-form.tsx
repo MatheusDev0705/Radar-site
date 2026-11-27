@@ -12,9 +12,11 @@ import { saveSettings } from "./actions";
 export function SettingsForm({
   settings,
   googleKeyConfigured,
+  googleCallsToday,
 }: {
   settings: Settings;
   googleKeyConfigured: boolean;
+  googleCallsToday: number;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveSettings, {});
 
@@ -27,7 +29,7 @@ export function SettingsForm({
     ...field(name, centsToInput(cents)),
     inputMode: "decimal" as const,
   });
-  const checked = (name: "source_osm_enabled" | "source_cnpj_enabled") =>
+  const checked = (name: "source_osm_enabled" | "source_cnpj_enabled" | "source_google_enabled") =>
     state.values ? state.values[name] === "on" : settings[name];
 
   return (
@@ -78,9 +80,17 @@ export function SettingsForm({
           </p>
         </div>
         <div className="space-y-2 border-t border-line pt-4">
-          <p className="font-medium">Google Places (opcional, ainda não usado)</p>
+          <label className="flex min-h-11 items-center gap-3">
+            <input type="checkbox" name="source_google_enabled" defaultChecked={checked("source_google_enabled")} className="size-5 accent-brand" />
+            <span className="font-medium">Google Places (conferência de uma empresa por vez)</span>
+          </label>
           <p className="text-sm text-muted">
             Chave no <code>.env.local</code>: <strong>{googleKeyConfigured ? "configurada" : "não configurada"}</strong>.
+            Usadas hoje: {googleCallsToday}.
+          </p>
+          <p className="text-sm text-muted">
+            É um serviço pago: há 1.000 chamadas grátis por mês e depois cerca de US$ 35 por mil
+            (preço conferido em 27/11/2026). Os resultados não são guardados.
           </p>
           <Field label="Limite de chamadas por dia" type="number" inputMode="numeric" min={0} max={10000} {...field("google_daily_limit", settings.google_daily_limit)} />
         </div>

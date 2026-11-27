@@ -56,6 +56,7 @@ export const settingsSchema = z.object({
   source_cnpj_enabled: checkbox,
   overpass_url: httpsUrl,
   overpass_timeout_seconds: integer(10, 180),
+  source_google_enabled: checkbox,
   google_daily_limit: integer(0, 10_000),
 });
 
@@ -75,7 +76,8 @@ export const DEFAULT_SETTINGS: Settings = {
   source_cnpj_enabled: false,
   overpass_url: DEFAULT_OVERPASS_URL,
   overpass_timeout_seconds: 60,
-  google_daily_limit: 50,
+  source_google_enabled: false,
+  google_daily_limit: 30,
 };
 
 /** Primeiro erro de cada campo, para mostrar no formulário. */

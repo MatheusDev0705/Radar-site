@@ -112,6 +112,7 @@ export interface Business {
   city_name?: string;
   uf?: string;
   geocoded_at?: string | null;
+  google_place_id?: string | null;
   created_at: string;
 }
 

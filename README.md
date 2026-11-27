@@ -3,22 +3,27 @@
 Ferramenta para achar comércios locais sem site e acompanhar as vendas.
 A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 
-## O que já funciona
+## Estado em 27/11/2026
+
+Tudo foi testado no computador, com um **banco simulado** (PGlite) e respostas fixas
+no lugar dos serviços externos. **Ainda não rodou num projeto Supabase real nem foi
+publicado.**
 
 | Fase | Estado |
 |---|---|
-| 1. Base: login, layout, configurações, municípios e 59 nichos | Pronta no código; falta ligar ao Supabase |
-| 2. Busca no OpenStreetMap, lista, filtros, pontuação, WhatsApp e CSV | Pronta no código; falta o primeiro deploy |
-| 3. Mapa com contornos, agrupamento e cores | Pronta |
-| 4. CRM: lista, colunas, notas, histórico, follow-up e bloqueio | Pronta |
+| 1. Base: login, configurações, municípios e 59 nichos | Pronta; revise o [mapeamento CNAE](docs/mapeamento-cnae.md) |
+| 2. Busca no OpenStreetMap, filtros, pontuação, WhatsApp e CSV | Pronta; falta o primeiro deploy |
+| 3. Mapa | Pronta |
+| 4. CRM | Pronta |
 | 5. Gerador de site | **Só o modelo de oficina**; os outros 9 esperam sua aprovação |
 | 6. Link de prévia com contador | Pronta |
 | 7. Painel de vendas | Pronta |
-| 8. Fonte CNPJ: carga, unificação, contador e localização sob demanda | Código pronto; **a carga ainda não foi rodada** |
-| 9. Google Places | Ainda não feita |
+| 8. Fonte CNPJ | Código pronto; **a carga completa nunca foi rodada** |
+| 9. Google Places | **Versão reduzida**, por causa dos termos do Google |
 
 No teste real da fase 2, o OpenStreetMap tinha só 1 das 8 oficinas da lista de
-referência. Veja [o relatório](docs/teste-zona-norte.md).
+referência. Veja [o relatório](docs/teste-zona-norte.md). Exemplo do modelo de
+oficina: `docs/exemplos/modelo-oficina.html`.
 
 ## Primeira instalação
 
@@ -72,6 +77,7 @@ Abra <http://localhost:3000>.
 |---|---|
 | `npm run check` | lint, tipos e testes de unidade |
 | `npm run test:e2e` | testes de tela em 390 px (usa o Edge instalado e um banco simulado) |
+| `E2E_PROD=1 npx playwright test` | os mesmos testes na versão compilada (no Git Bash; rode `npm run build` depois) |
 | `npm run build` | compilação de produção |
 | `npm run relatorio:cnae` | confere os códigos CNAE e atualiza [o relatório](docs/mapeamento-cnae.md) |
 
@@ -158,15 +164,43 @@ Por isso o Radar localiza só ao abrir a empresa e, no mapa, 10 por vez (limite 
 por dia). Se precisar de volume, troque o serviço (`NOMINATIM_URL`) por uma instância
 própria ou um provedor contratado.
 
+## Google Places (opcional, desligado)
+
+**Diferença em relação à especificação:** o Google não é uma fonte de busca no Radar.
+Os termos proíbem guardar nomes, endereços e telefones, exportar esses dados e, pela
+cópia dos termos que achei, mostrá-los em mapa que não seja do Google
+(<https://developers.google.com/maps/documentation/places/web-service/policies>).
+Isso não combina com uma base de leads com CSV e mapa do OpenStreetMap.
+
+O que existe: o botão **Conferir no Google** na tela da empresa e do lead, que mostra
+na hora o que o Google tem (inclusive se há site). Nada é guardado além do
+identificador do lugar, quando você confirma.
+
+Para usar: crie uma chave da Places API (New) com faturamento, coloque em
+`GOOGLE_PLACES_API_KEY` e ligue em Ajustes. Há limite diário (padrão 30).
+Preço conferido em 27/11/2026: 1.000 chamadas grátis por mês, depois US$ 35 por mil.
+
+A página de termos completa (<https://cloud.google.com/maps-platform/terms>, item 3.2.3)
+não pôde ser lida automaticamente. **Leia antes de ligar.**
+
 ## Editar os nichos
 
 Os arquivos ficam em `data/niches/`. Depois de editar, rode `npm run check`,
 `npm run relatorio:cnae` e `npm run carga:nichos`. As mensagens e os serviços
 também podem ser ajustados na tela **Nichos**; esses ajustes são só seus.
 
-## Atenção antes de publicar
+## Publicar
 
-Os termos da Vercel limitam o plano grátis (Hobby) a uso **pessoal ou não comercial**
+Ainda não foi feito. A hospedagem precisa das mesmas variáveis do `.env.local`:
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+`SUPABASE_SECRET_KEY` (usada pela prévia pública e pela localização no mapa),
+`BLOCKLIST_HASH_SECRET` (a **mesma** do computador), `NOMINATIM_USER_AGENT` e, se
+for usar, `GOOGLE_PLACES_API_KEY`. Os scripts de carga rodam só no seu computador.
+
+O limite de requisições do contador usa o endereço de rede informado pela
+hospedagem (`x-forwarded-for`). Isso vale na Vercel; em outra, confira.
+
+**Antes de publicar:** os termos da Vercel limitam o plano grátis (Hobby) a uso **pessoal ou não comercial**
 (<https://vercel.com/legal/terms>, seção "Hobby Plan"). Como o Radar serve para vender,
 decida entre o plano pago ou outra hospedagem antes de publicar.
 

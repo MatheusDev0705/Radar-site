@@ -335,6 +335,13 @@ async function main() {
 
     const url = new URL(request.url ?? "/", "http://localhost");
     if (url.pathname === "/saude") return response.writeHead(200).end("ok");
+    if (url.pathname === "/places") {
+      return response.writeHead(200, { "content-type": "application/json" }).end(
+        JSON.stringify({
+          places: [{ id: "ChIJsimulado123", displayName: { text: "Resultado Simulado" }, formattedAddress: "Rua Simulada, 1" }],
+        }),
+      );
+    }
     if (url.pathname === "/nominatim") {
       // Um ponto diferente para cada endereço.
       const shift = (url.searchParams.get("street")?.length ?? 0) / 1000;

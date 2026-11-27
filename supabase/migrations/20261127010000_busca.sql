@@ -427,13 +427,27 @@ begin
   end if;
 end $$;
 
-do $$
-declare f record;
-begin
-  for f in select p.oid::regprocedure as signature from pg_proc p
-    where p.pronamespace = 'public'::regnamespace
-  loop
-    execute format('revoke execute on function %s from public, anon', f.signature);
-    execute format('grant execute on function %s to authenticated, service_role', f.signature);
-  end loop;
-end $$;
+revoke execute on function public.is_blocked(uuid) from public, anon;
+grant execute on function public.is_blocked(uuid) to authenticated, service_role;
+revoke execute on function public.business_to_json(public.businesses) from public, anon;
+grant execute on function public.business_to_json(public.businesses) to authenticated, service_role;
+revoke execute on function public.search_businesses(uuid) from public, anon;
+grant execute on function public.search_businesses(uuid) to authenticated, service_role;
+revoke execute on function public.get_business(uuid) from public, anon;
+grant execute on function public.get_business(uuid) to authenticated, service_role;
+revoke execute on function public.city_businesses(integer) from public, anon;
+grant execute on function public.city_businesses(integer) to authenticated, service_role;
+revoke execute on function public.create_search(integer, jsonb, jsonb, boolean) from public, anon;
+grant execute on function public.create_search(integer, jsonb, jsonb, boolean) to authenticated, service_role;
+revoke execute on function public.save_businesses(uuid, jsonb) from public, anon;
+grant execute on function public.save_businesses(uuid, jsonb) to authenticated, service_role;
+revoke execute on function public.finish_search(uuid, text) from public, anon;
+grant execute on function public.finish_search(uuid, text) to authenticated, service_role;
+revoke execute on function public.add_to_crm(uuid[]) from public, anon;
+grant execute on function public.add_to_crm(uuid[]) to authenticated, service_role;
+revoke execute on function public.register_message(uuid, text, jsonb) from public, anon;
+grant execute on function public.register_message(uuid, text, jsonb) to authenticated, service_role;
+revoke execute on function public.messages_sent_today() from public, anon;
+grant execute on function public.messages_sent_today() to authenticated, service_role;
+revoke execute on function public.block_business(uuid) from public, anon;
+grant execute on function public.block_business(uuid) to authenticated, service_role;

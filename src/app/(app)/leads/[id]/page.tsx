@@ -4,12 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Stats } from "@/components/site-editor/preview-stats";
 import { BusinessView } from "@/app/(app)/empresas/[id]/business-view";
+import { GoogleCheck } from "@/components/business/google-check";
 import { LocateBusiness } from "@/components/business/locate-business";
 import { NoSiteNotice, OsmCredit } from "@/components/results/notice";
 import { describeEvent, describeFollowup, type LeadDetail } from "@/lib/crm";
 import { formatDateTime, localDay } from "@/lib/dates";
 import { requireUser } from "@/server/auth";
-import { listNiches, unwrap } from "@/server/data";
+import { googleAvailable, listNiches, unwrap } from "@/server/data";
 import { getContactContext } from "@/server/messaging";
 import { completeAction } from "../actions";
 import { DangerZone, LeadForm, NoteForm, StageControl } from "./lead-forms";
@@ -23,10 +24,11 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { supabase } = await requireUser();
   const lead = unwrap(await supabase.rpc("get_lead", { p_id: id })) as LeadDetail | null;
   if (!lead) notFound();
-  const [contact, niches, siteResult] = await Promise.all([
+  const [contact, niches, siteResult, google] = await Promise.all([
     getContactContext(),
     listNiches(),
     supabase.from("sites").select("id").eq("lead_id", id).maybeSingle(),
+    googleAvailable(),
   ]);
   const siteId = (unwrap(siteResult) as { id: string } | null)?.id ?? null;
   const stats = siteId
@@ -66,6 +68,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             initial={lead.business}
             contact={contact}
           />
+          {google && !lead.business.blocked && (
+            <GoogleCheck businessId={lead.business.id} savedPlaceId={lead.business.google_place_id ?? null} />
+          )}
           <OsmCredit />
         </div>
 

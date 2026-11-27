@@ -253,18 +253,13 @@ returns jsonb language sql stable set search_path = '' as $$
   select coalesce(jsonb_agg(to_jsonb(page)), '[]'::jsonb) from page
 $$;
 
-do $$
-declare f record;
-begin
-  for f in select p.oid::regprocedure as signature from pg_proc p
-    where p.pronamespace = 'public'::regnamespace
-  loop
-    execute format('revoke execute on function %s from public, anon', f.signature);
-    execute format('grant execute on function %s to authenticated, service_role', f.signature);
-  end loop;
-end $$;
+revoke execute on function public.finish_search(uuid, text, text) from public, anon;
+grant execute on function public.finish_search(uuid, text, text) to authenticated, service_role;
+revoke execute on function public.city_businesses(integer[]) from public, anon;
+grant execute on function public.city_businesses(integer[]) to authenticated, service_role;
+revoke execute on function public.cnpj_candidates(uuid, text[], integer, integer) from public, anon;
+grant execute on function public.cnpj_candidates(uuid, text[], integer, integer) to authenticated, service_role;
 
-revoke execute on function public.today_salt() from authenticated;
-revoke execute on function public.public_preview(text) from authenticated;
-revoke execute on function public.record_preview_event(text, text, text, text) from authenticated;
-revoke execute on function public.take_geocode_slot(integer) from authenticated;
+-- Estas só podem ser chamadas pelo servidor.
+revoke execute on function public.take_geocode_slot(integer) from public, anon, authenticated;
+grant execute on function public.take_geocode_slot(integer) to service_role;

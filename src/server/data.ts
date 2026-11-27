@@ -17,6 +17,11 @@ export async function getSettings(): Promise<Settings> {
   return row ? (row as Settings) : DEFAULT_SETTINGS;
 }
 
+/** A conferência no Google aparece só quando ligada e com chave. */
+export async function googleAvailable(): Promise<boolean> {
+  return Boolean(process.env.GOOGLE_PLACES_API_KEY) && (await getSettings()).source_google_enabled;
+}
+
 export async function listNiches(): Promise<NicheRow[]> {
   const { supabase } = await requireUser();
   return unwrap(await supabase.from("niches").select("*").order("sort_order")) as NicheRow[];

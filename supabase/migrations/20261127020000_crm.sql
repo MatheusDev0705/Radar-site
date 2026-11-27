@@ -178,13 +178,19 @@ returns jsonb language sql stable set search_path = '' as $$
   from public.leads l where l.id = p_id
 $$;
 
-do $$
-declare f record;
-begin
-  for f in select p.oid::regprocedure as signature from pg_proc p
-    where p.pronamespace = 'public'::regnamespace
-  loop
-    execute format('revoke execute on function %s from public, anon', f.signature);
-    execute format('grant execute on function %s to authenticated, service_role', f.signature);
-  end loop;
-end $$;
+revoke execute on function public.is_blocked_payload(jsonb) from public, anon;
+grant execute on function public.is_blocked_payload(jsonb) to authenticated, service_role;
+revoke execute on function public.save_businesses(uuid, jsonb) from public, anon;
+grant execute on function public.save_businesses(uuid, jsonb) to authenticated, service_role;
+revoke execute on function public.set_lead_status(uuid, text) from public, anon;
+grant execute on function public.set_lead_status(uuid, text) to authenticated, service_role;
+revoke execute on function public.add_note(uuid, text) from public, anon;
+grant execute on function public.add_note(uuid, text) to authenticated, service_role;
+revoke execute on function public.delete_business(uuid) from public, anon;
+grant execute on function public.delete_business(uuid) to authenticated, service_role;
+revoke execute on function public.lead_to_json(public.leads) from public, anon;
+grant execute on function public.lead_to_json(public.leads) to authenticated, service_role;
+revoke execute on function public.crm_leads() from public, anon;
+grant execute on function public.crm_leads() to authenticated, service_role;
+revoke execute on function public.get_lead(uuid) from public, anon;
+grant execute on function public.get_lead(uuid) to authenticated, service_role;

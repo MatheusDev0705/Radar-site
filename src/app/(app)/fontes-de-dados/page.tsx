@@ -22,6 +22,12 @@ const SOURCES = [
     url: "https://servicodados.ibge.gov.br/api/docs/",
   },
   {
+    name: "Google Maps (opcional)",
+    credit: "Google Maps",
+    text: "Conferência de uma empresa por vez, quando ligada. Só o identificador do lugar é guardado.",
+    url: "https://cloud.google.com/maps-platform/terms",
+  },
+  {
     name: "Receita Federal do Brasil",
     credit: "Fonte: Dados Abertos do CNPJ, Receita Federal",
     text: "Cadastro público de empresas.",
