@@ -21,6 +21,12 @@ export default async function SearchPage() {
           <History aria-hidden className="size-4" /> Histórico
         </Link>
       </div>
+      <p>
+        Já achou a empresa no Maps?{" "}
+        <Link href="/empresas/nova" className="font-semibold text-brand underline">
+          Adicionar à mão
+        </Link>
+      </p>
       {available.length > 0 ? (
         <SearchForm
           niches={niches.map(({ slug, name, category_slug, category_name }) => ({

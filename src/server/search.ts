@@ -36,10 +36,16 @@ function regionKey(region: Region): string {
   return `raio:${region.lat.toFixed(4)},${region.lon.toFixed(4)},${region.meters}`;
 }
 
+/**
+ * Chave do cache de 7 dias, que evita repetir consultas a serviços externos.
+ * A base do CNPJ é do próprio sistema e muda a cada carga: nunca reaproveita.
+ */
 export const cacheKey = (ibgeCode: number | null, niche: string, region: Region, source: Source) =>
-  createHash("sha256")
-    .update(`v1|${source}|${ibgeCode ?? ""}|${niche}|${regionKey(region)}`)
-    .digest("hex");
+  source === "cnpj"
+    ? randomUUID()
+    : createHash("sha256")
+        .update(`v1|${source}|${ibgeCode ?? ""}|${niche}|${regionKey(region)}`)
+        .digest("hex");
 
 export interface SearchRecord {
   id: string;
@@ -83,7 +89,7 @@ async function pendingSearch(context: UserContext, searchId: string, source: Sou
 /** Unifica os candidatos com o que já está salvo e grava. */
 async function save(
   context: UserContext,
-  searchId: string,
+  searchId: string | null,
   candidates: (niches: NicheRow[]) => Candidate[],
   options: { ibgeCodes: number[]; ibgeCode: number; wanted: string[] },
 ) {
@@ -114,6 +120,24 @@ async function save(
   if (rows.length > 0) {
     unwrap(await supabase.rpc("save_businesses", { p_search: searchId, p_businesses: rows }));
   }
+  return rows;
+}
+
+/**
+ * Grava uma empresa digitada por você, unificando com uma que já exista.
+ * Devolve null quando ela está na lista de bloqueio.
+ */
+export async function saveManual(context: UserContext, candidate: Candidate) {
+  const ibgeCode = candidate.ibgeCode!;
+  const [row] = await save(context, null, () => [candidate], {
+    ibgeCodes: [ibgeCode],
+    ibgeCode,
+    wanted: candidate.nicheSlugs,
+  });
+  const stored = unwrap(
+    await context.supabase.rpc("get_business", { p_id: row.id }),
+  ) as Business | null;
+  return stored && !stored.blocked ? stored.id : null;
 }
 
 export async function ingestElements(
@@ -147,6 +171,21 @@ export async function ingestCnpj(context: UserContext, searchId: string, offset:
       p_limit: CNPJ_BATCH,
     }),
   ) as CnpjRecord[];
+
+  // Sem nenhum resultado, diz se é porque a base ainda não foi carregada.
+  if (offset === 0 && records.length === 0) {
+    let query = context.supabase.from("cnpj_establishments").select("cnpj").limit(1);
+    query =
+      search.region.type === "state"
+        ? query.eq("uf", search.region.uf)
+        : query.eq("ibge_code", search.ibge_code!);
+    if ((unwrap(await query) as unknown[]).length === 0) {
+      throw new ApiError(
+        409,
+        "A base do CNPJ ainda não tem empresas deste lugar. Faça a carga (npm run cnpj:carga) ou busque no OpenStreetMap.",
+      );
+    }
+  }
 
   if (records.length > 0) {
     const ibgeCodes = [...new Set(records.map((r) => r.ibge_code))];

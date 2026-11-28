@@ -14,7 +14,10 @@ export function splitLine(line: string, fields: number): string[] | null {
   const text = line.endsWith("\r") ? line.slice(0, -1) : line;
   if (text.length < 2 || !text.startsWith('"') || !text.endsWith('"')) return null;
   const parts = text.slice(1, -1).split('";"');
-  return parts.length === fields ? parts.map((p) => p.replaceAll('""', '"')) : null;
+  // O banco recusa o caractere nulo, que aparece em alguns registros.
+  return parts.length === fields
+    ? parts.map((p) => p.replaceAll("\u0000", "").replaceAll('""', '"'))
+    : null;
 }
 
 function isCpf(digits: string): boolean {

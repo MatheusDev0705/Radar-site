@@ -92,6 +92,12 @@ Pesos da pontuação: `data/pontuacao.ts`. Redes conhecidas: `data/redes.json`
 (editável) e `data/redes-nsi.json` (gerado por `npm run gerar:redes` a partir do
 name-suggestion-index, licença BSD-3-Clause).
 
+## Adicionar empresa à mão
+
+Em **Meus leads > Adicionar empresa**, digite o que você achou no Maps. Ela entra no
+CRM, com WhatsApp, nota e criação do site. Se o telefone já existir, os registros
+são unidos.
+
 ## Mapa
 
 As imagens vêm do OpenStreetMap, que pede uso moderado

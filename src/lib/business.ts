@@ -1,12 +1,13 @@
 import type { Phone } from "./phone";
 
-export const SOURCES = ["osm", "cnpj", "google"] as const;
+export const SOURCES = ["osm", "cnpj", "google", "manual"] as const;
 export type Source = (typeof SOURCES)[number];
 
 export const SOURCE_LABELS: Record<Source, string> = {
   osm: "OpenStreetMap",
   cnpj: "CNPJ (Receita)",
   google: "Google",
+  manual: "Adicionada por você",
 };
 
 export const SITE_CLASSES = ["none", "social", "verify", "site"] as const;

@@ -56,6 +56,10 @@ const establishment = (root: string, changes: Partial<Record<number, string>> = 
   });
 
 describe("leitura dos arquivos", () => {
+  it("tira o caractere nulo, que o banco recusa", () => {
+    expect(splitLine('"a\u0000b";"c"', 2)).toEqual(["ab", "c"]);
+  });
+
   it("interpreta um estabelecimento pelas posições oficiais", () => {
     const fields = splitLine(
       establishment("12ABC345", { 4: "OFICINA ÁGIL", 12: "4520003,4520005", 22: "87654321", 27: "A@B.COM.BR" }),
