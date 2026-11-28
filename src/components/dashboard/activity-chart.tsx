@@ -34,14 +34,13 @@ export function ActivityChart({ days }: { days: Day[] }) {
             <div className="h-36">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={days} margin={{ top: 8, right: 0, bottom: 0, left: -28 }}>
-                  <XAxis dataKey="day" tickFormatter={short} tickLine={false} fontSize={11} stroke="#51645e" interval="preserveStartEnd" />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} stroke="#51645e" />
+                  <XAxis dataKey="day" tickFormatter={short} tickLine={false} fontSize={11} interval="preserveStartEnd" />
+                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} />
                   <Tooltip
-                    cursor={{ fill: "#e0efe9" }}
-                    labelFormatter={(day) => formatDate(String(day))}
+                                        labelFormatter={(day) => formatDate(String(day))}
                     formatter={(value) => [String(value), series.label]}
                   />
-                  <Bar dataKey={series.key} fill="#00856a" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+                  <Bar dataKey={series.key} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

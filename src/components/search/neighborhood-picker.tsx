@@ -109,7 +109,7 @@ export function NeighborhoodPicker({
       {selected.length > 0 && (
         <p className="text-sm text-muted">{selected.map((s) => s.name).join(", ")}</p>
       )}
-      <ul className="max-h-64 overflow-y-auto rounded-xl border border-line bg-white">
+      <ul className="max-h-64 overflow-y-auto rounded-xl border border-line bg-surface">
         {visible.map((n) => (
           <li key={n.id}>
             <label className="flex min-h-11 items-center gap-3 px-3 hover:bg-brand-soft">

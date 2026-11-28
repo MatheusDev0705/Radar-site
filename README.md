@@ -98,6 +98,13 @@ Em **Meus leads > Adicionar empresa**, digite o que você achou no Maps. Ela ent
 CRM, com WhatsApp, nota e criação do site. Se o telefone já existir, os registros
 são unidos.
 
+## Aparência
+
+Modo claro e noturno pelo botão no topo; sem escolha salva, segue o aparelho. As cores
+ficam em `src/app/globals.css` (os pares de texto e fundo têm teste de contraste). No
+Início, cada ponto do radar é um lead; os âmbar esperam por você. As animações
+param quando o aparelho pede menos movimento.
+
 ## Mapa
 
 As imagens vêm do OpenStreetMap, que pede uso moderado

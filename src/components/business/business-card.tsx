@@ -19,8 +19,15 @@ import { formatPhone } from "@/lib/phone";
 import { useContact } from "./contact-provider";
 import { WhatsAppButton } from "./whatsapp-dialog";
 
+const STRIPE: Record<SiteClass, string> = {
+  none: "border-l-signal",
+  social: "border-l-signal/50",
+  verify: "border-l-brand",
+  site: "border-l-line",
+};
+
 const BADGE: Record<SiteClass, string> = {
-  none: "bg-signal text-ink",
+  none: "bg-signal text-on-signal",
   social: "bg-signal-soft text-ink",
   verify: "border border-signal text-ink",
   site: "bg-line text-muted",
@@ -90,7 +97,10 @@ export function BusinessCard({
   }
 
   return (
-    <article className="card space-y-3" aria-label={b.name}>
+    <article
+      className={`card space-y-3 !border-l-4 transition-shadow duration-200 hover:shadow-lg ${STRIPE[b.site_class]} ${selected ? "ring-2 ring-brand" : ""}`}
+      aria-label={b.name}
+    >
       <div className="flex items-start gap-3">
         {onSelect && (
           <label className="-m-2 flex size-11 shrink-0 items-center justify-center">
@@ -104,21 +114,25 @@ export function BusinessCard({
           </h2>
           <p className="flex items-center gap-1.5 text-sm text-muted">
             {niche && <NicheIcon name={niche.icon} className="size-4 shrink-0" />}
-            {niche?.name ?? b.niche_slug}
-            {b.neighborhood && ` · ${b.neighborhood}`}
-            {showCity && city && ` · ${city}`}
-            {distance != null && ` · ${(distance / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`}
+            <span>
+              {niche?.name ?? b.niche_slug}
+              {b.neighborhood && `, ${b.neighborhood}`}
+              {showCity && city && `, ${city}`}
+              {distance != null &&
+                ` (${(distance / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km)`}
+            </span>
           </p>
         </div>
         <details className="relative shrink-0 text-right">
           <summary
-            className="flex size-12 cursor-pointer list-none flex-col items-center justify-center rounded-full border-2 border-brand font-bold leading-none"
+            className="score-ring font-display flex size-12 cursor-pointer list-none flex-col items-center justify-center rounded-full text-lg font-bold leading-none"
+            style={{ "--fill": b.score } as React.CSSProperties}
             title={b.score_parts.map((p) => `${p.label}: ${p.points > 0 ? "+" : ""}${p.points}`).join("\n")}
             aria-label={`Pontuação ${b.score} de 100. Ver explicação`}
           >
             {b.score}
           </summary>
-          <ul className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-line bg-white p-3 text-left text-sm shadow-lg">
+          <ul className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-line bg-surface p-3 text-left text-sm shadow-lg">
             {b.score_parts.map((part) => (
               <li key={part.label} className="flex justify-between gap-3">
                 <span>{part.label}</span>
@@ -134,7 +148,7 @@ export function BusinessCard({
           {SITE_CLASS_LABELS[b.site_class]}
         </span>
         {b.lead && (
-          <span className="rounded-full bg-brand px-3 py-1 font-semibold text-white">
+          <span className="rounded-full bg-brand px-3 py-1 font-semibold text-on-brand">
             CRM: {LEAD_STATUS_LABELS[b.lead.status]}
           </span>
         )}

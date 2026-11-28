@@ -76,7 +76,7 @@ export function WhatsAppButton({
       <dialog
         ref={dialog}
         aria-label={`Mensagem para ${business.name}`}
-        className="m-auto max-h-[92dvh] w-[min(100%-1.5rem,32rem)] rounded-2xl p-4 text-ink backdrop:bg-ink/60"
+        className="sheet"
       >
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">

@@ -86,7 +86,7 @@ export function CityPicker({
         </p>
       )}
       {searching && options.length > 0 && (
-        <ul aria-label="Cidades encontradas" className="divide-y divide-line rounded-xl border border-line bg-white">
+        <ul aria-label="Cidades encontradas" className="divide-y divide-line rounded-xl border border-line bg-surface">
           {options.map((city) => (
             <li key={city.ibge_code}>
               <button

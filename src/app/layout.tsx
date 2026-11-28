@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
+
+const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
+const title = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-title" });
 
 export const metadata: Metadata = {
   title: { default: "Radar", template: "%s · Radar" },
@@ -7,11 +12,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0f6e5c" };
+export const viewport: Viewport = { themeColor: "#0b6e68" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR">
+    // O script define o tema antes de a tela aparecer.
+    <html lang="pt-BR" className={`${body.variable} ${title.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

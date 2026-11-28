@@ -63,7 +63,7 @@ export default async function SearchResultsPage({ params }: PageProps<"/buscas/[
       <section className="space-y-2" aria-label="Fontes consultadas">
         <ul className="flex flex-wrap gap-2">
           {items.map((item) => (
-            <li key={item.id} className="rounded-full border border-line bg-white px-3 py-1 text-sm">
+            <li key={item.id} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">
               {nicheName.get(item.niche_slug)}:{" "}
               <strong>
                 {item.status === "done"

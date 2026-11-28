@@ -1,24 +1,67 @@
 @import "tailwindcss";
 
+/* Dia: verde-petróleo e âmbar de sinalização. */
 @theme {
-  --color-ink: #10231f;
-  --color-muted: #51645e;
-  --color-paper: #f4f6f2;
-  --color-line: #d8dfd8;
-  --color-brand: #0f6e5c;
-  --color-brand-dark: #0a5043;
-  --color-brand-soft: #e0efe9;
+  --color-paper: #edf2f1;
+  --color-surface: #ffffff;
+  --color-ink: #0c2b2e;
+  --color-muted: #47625f;
+  --color-line: #d3dfdd;
+  --color-brand: #0b6e68;
+  --color-brand-dark: #08544f;
+  --color-brand-soft: #dcefec;
+  --color-on-brand: #ffffff;
+  --color-signal: #ffb224;
+  --color-signal-soft: #ffeec7;
+  --color-on-signal: #241700;
+  --color-danger: #a92e1e;
+  --color-danger-soft: #fbe7e3;
   --color-chart: #00856a;
-  --color-signal: #f2a93b;
-  --color-signal-soft: #fdf0d8;
-  --color-danger: #a8321f;
-  --color-danger-soft: #fbe9e6;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* A tela do radar é escura nos dois temas. */
+  --color-scope: #0b3236;
+  --color-scope-line: #2a6a66;
+  --color-scope-light: #7ff0d4;
+  --color-scope-text: #e6f6f3;
+
+  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-title), var(--font-sans);
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Noite: azul-petróleo, sem preto puro. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0d1e29;
+  --color-surface: #142b39;
+  --color-ink: #e9f3f4;
+  --color-muted: #a5bfc4;
+  --color-line: #2a4b5d;
+  --color-brand: #4bcab7;
+  --color-brand-dark: #75dccb;
+  --color-brand-soft: #1a444b;
+  --color-on-brand: #04211e;
+  --color-signal: #ffc04d;
+  --color-signal-soft: #48381a;
+  --color-danger: #ff9f90;
+  --color-danger-soft: #482522;
+  --color-chart: #1fa385;
+  --color-scope: #081720;
+  --color-scope-line: #21565a;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 
 :focus-visible {
@@ -28,16 +71,212 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line bg-white p-4 sm:p-6;
+    @apply rounded-2xl border border-line bg-surface p-4 sm:p-6;
+  }
+  .btn,
+  .btn-secondary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+    transition:
+      transform 0.14s ease,
+      box-shadow 0.18s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
+    @apply bg-brand text-on-brand hover:bg-brand-dark;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 font-semibold text-ink hover:bg-brand-soft;
+    @apply border border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-brand) 80%, transparent);
+  }
+  .btn:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.97);
+    box-shadow: none;
   }
   /* 16px evita o zoom automático do iPhone ao tocar no campo. */
   .input {
-    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink aria-invalid:border-danger;
+    @apply min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink aria-invalid:border-danger;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-soft);
+  }
+
+  /* Nota da empresa: o anel enche até a pontuação. */
+  .score-ring {
+    background:
+      radial-gradient(closest-side, var(--color-surface) 82%, transparent 84%),
+      conic-gradient(var(--color-brand) calc(var(--fill) * 1%), var(--color-line) 0);
+    animation: ring-fill 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .grow-bar {
+    transform-origin: left;
+    animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Janelas: sobem de baixo no celular, aparecem no centro no computador. */
+  .sheet {
+    @apply m-auto max-h-[92dvh] w-[min(100%-1.5rem,32rem)] rounded-2xl border border-line bg-surface p-4 text-ink;
+  }
+  .sheet[open] {
+    animation: sheet-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sheet::backdrop {
+    background: rgb(4 20 24 / 0.65);
+    backdrop-filter: blur(2px);
+  }
+  @media (max-width: 640px) {
+    .sheet {
+      margin: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      border-radius: 1.25rem 1.25rem 0 0;
+    }
+  }
+}
+
+/* Radar ---------------------------------------------------------------------- */
+
+.scope {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  isolation: isolate;
+}
+.scope-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 285deg,
+    color-mix(in srgb, var(--color-scope-light) 6%, transparent) 300deg,
+    color-mix(in srgb, var(--color-scope-light) 45%, transparent) 359deg,
+    transparent 360deg
+  );
+  animation: sweep 5s linear infinite;
+  pointer-events: none;
+}
+.blip {
+  animation: blip-in 0.5s ease-out both;
+}
+.blip[data-hot="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-signal);
+  animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Movimento ------------------------------------------------------------------- */
+
+@property --fill {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes ring-fill {
+  from {
+    --fill: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes blip-in {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+@keyframes ping {
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* Troca de tema: o novo se abre a partir do botão. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.55s ease-in-out;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(150% at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+}
+
+/* Bibliotecas no modo noturno -------------------------------------------------- */
+
+:root[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(0.95) contrast(0.88) saturate(0.7);
+}
+:root[data-theme="dark"] .leaflet-container {
+  background: var(--color-paper);
+}
+:root[data-theme="dark"] .leaflet-bar a,
+:root[data-theme="dark"] .leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+:root[data-theme="dark"] .leaflet-control-attribution a {
+  color: var(--color-brand);
+}
+
+.recharts-bar-rectangle path {
+  fill: var(--color-chart);
+}
+.recharts-cartesian-axis-tick-value {
+  fill: var(--color-muted);
+}
+.recharts-cartesian-axis-line {
+  stroke: var(--color-line);
+}
+.recharts-tooltip-cursor {
+  fill: var(--color-brand-soft);
+}
+.recharts-default-tooltip {
+  background: var(--color-surface) !important;
+  border-color: var(--color-line) !important;
+  border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
   }
 }

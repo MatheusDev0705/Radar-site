@@ -29,7 +29,7 @@ export default async function NichesPage() {
               <li key={niche.slug}>
                 <Link
                   href={`/nichos/${niche.slug}`}
-                  className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-white px-3 py-2 font-medium hover:bg-brand-soft"
+                  className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2 font-medium hover:bg-brand-soft"
                 >
                   <NicheIcon name={niche.icon} className="size-5 shrink-0 text-brand" />
                   {niche.name}

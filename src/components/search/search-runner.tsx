@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Scope } from "@/components/radar/scope";
 import type { Source } from "@/lib/business";
 import { api } from "@/lib/client-api";
 import { fetchSearchElements, type SearchPlan } from "@/lib/run-search";
@@ -112,10 +113,20 @@ export function SearchRunner({
   }
 
   return (
-    <div className="card space-y-2">
-      <p role="status" className="font-semibold">{status}</p>
-      <progress className="w-full accent-brand" aria-label="Busca em andamento" />
-      <p className="text-sm text-muted">
+    <div className="flex flex-col items-center gap-4 rounded-3xl bg-scope p-6 text-center text-scope-text">
+      <Scope className="w-44">
+        {/* Sinais que acendem enquanto a busca acontece. */}
+        {[[68, 30, 0.3], [28, 62, 1.7], [62, 72, 2.9], [38, 24, 4.1]].map(([x, y, delay]) => (
+          <span
+            key={delay}
+            aria-hidden
+            className="blip absolute size-3 rounded-full bg-signal"
+            style={{ left: `${x}%`, top: `${y}%`, animation: `ping 5s ${delay}s infinite` }}
+          />
+        ))}
+      </Scope>
+      <p role="status" className="font-display text-xl font-semibold">{status}</p>
+      <p className="text-sm opacity-80">
         Deixe esta tela aberta. Em cidades grandes a busca leva mais de um minuto.
       </p>
     </div>

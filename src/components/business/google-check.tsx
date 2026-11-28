@@ -85,7 +85,7 @@ export function GoogleCheck({
             ))}
           </ul>
           {/* Atribuição exigida pelo Google. */}
-          <p translate="no" className="text-sm text-[#5e5e5e]">Google Maps</p>
+          <p translate="no" className="text-sm text-muted">Google Maps</p>
         </>
       )}
     </section>

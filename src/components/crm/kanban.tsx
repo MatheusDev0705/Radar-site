@@ -35,7 +35,7 @@ function Card({
       ref={setNodeRef}
       aria-label={lead.business.name}
       style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
-      className={`space-y-2 rounded-xl border border-line bg-white p-3 ${isDragging ? "relative z-50 shadow-2xl" : ""}`}
+      className={`space-y-2 rounded-xl border border-line bg-surface p-3 ${isDragging ? "relative z-50 shadow-2xl" : ""}`}
     >
       <div className="flex items-start gap-2">
         {!locked && (

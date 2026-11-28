@@ -2,6 +2,7 @@ import { Check, Circle, Search } from "lucide-react";
 import Link from "next/link";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { GoalForm } from "@/components/dashboard/goal-form";
+import { LeadRadar } from "@/components/radar/lead-radar";
 import { PreviewStats } from "@/components/site-editor/preview-stats";
 import { LEAD_STATUS_LABELS } from "@/lib/business";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@/lib/dashboard";
 import { formatDate, formatDateTime, localDay } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
+import { radarBlips } from "@/lib/radar";
 import { requireUser } from "@/server/auth";
 import { getSettings, unwrap } from "@/server/data";
 import { markClicksSeen } from "./dashboard-actions";
@@ -79,6 +81,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const revenue = monthRevenue(data.leads, today);
   const percent = goalPercent(revenue.total, settings.monthly_goal_cents);
   const steps = funnel(data, period);
+  // O motivo mais urgente de cada lead que espera por você.
+  const reasons = new Map<string, string>([
+    ...pending.followups.map((l) => [l.id, "Follow-up para fazer"] as const),
+    ...pending.replies.map((r) => [r.lead.id, "Respondeu e está parado"] as const),
+    ...pending.clicks.map((c) => [c.lead.id, "Clicou em “Quero esse site”"] as const),
+  ]);
 
   const setup = [
     { done: Boolean(settings.display_name && settings.whatsapp), title: "Seu nome e WhatsApp", detail: "Entram nas mensagens e nas prévias.", href: "/configuracoes" },
@@ -88,11 +96,24 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Olá{settings.display_name ? `, ${settings.display_name}` : ""}!</h1>
-        <Link href="/buscar" className="btn">
-          <Search aria-hidden className="size-5" /> Buscar empresas
-        </Link>
+      <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-scope p-5 text-scope-text sm:p-8 md:grid-cols-[1fr_18rem]">
+        <div className="space-y-5">
+          <h1 className="text-3xl font-bold sm:text-5xl">Olá{settings.display_name ? `, ${settings.display_name}` : ""}!</h1>
+          <p className="max-w-md text-lg opacity-90">
+            {pending.total > 0
+              ? `${pending.total} ${pending.total === 1 ? "assunto espera" : "assuntos esperam"} sua resposta.`
+              : "Nada pendente. Bom momento para procurar empresas novas."}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/buscar" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-signal px-6 font-bold text-on-signal transition hover:-translate-y-0.5 hover:shadow-lg active:scale-95">
+              <Search aria-hidden className="size-5" /> Buscar empresas
+            </Link>
+            <Link href="/empresas/nova" className="inline-flex min-h-12 items-center rounded-xl border border-scope-line px-5 font-semibold transition hover:bg-white/10 active:scale-95">
+              Adicionar empresa
+            </Link>
+          </div>
+        </div>
+        <LeadRadar blips={radarBlips(data, reasons)} />
       </div>
 
       {setup.some((s) => !s.done) && <Setup steps={setup} />}
@@ -136,7 +157,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       <section className="card space-y-3" aria-labelledby="faturamento">
         <h2 id="faturamento" className="text-lg font-bold">Faturamento do mês</h2>
-        <p className="text-4xl font-bold">{formatBRL(revenue.total)}</p>
+        <p className="font-display text-4xl font-bold">{formatBRL(revenue.total)}</p>
         <dl className="grid gap-2 sm:grid-cols-2">
           <div className="rounded-xl bg-paper p-3">
             <dt className="text-sm text-muted">Criações fechadas no mês ({revenue.setupCount})</dt>
@@ -157,7 +178,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               aria-valuenow={Math.min(percent, 100)}
               className="h-4 overflow-hidden rounded-full bg-brand-soft"
             >
-              <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(percent, 100)}%` }} />
+              <div className="grow-bar h-full rounded-full bg-brand" style={{ width: `${Math.min(percent, 100)}%` }} />
             </div>
             <p className="text-sm">
               <strong>{percent}%</strong> da meta de {formatBRL(settings.monthly_goal_cents)}
@@ -200,7 +221,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 </span>
               </div>
               <div aria-hidden className="h-3 overflow-hidden rounded bg-paper">
-                <div className="h-full rounded bg-chart" style={{ width: `${steps.total ? (step.reached / steps.total) * 100 : 0}%` }} />
+                <div className="grow-bar h-full rounded bg-chart" style={{ width: `${steps.total ? (step.reached / steps.total) * 100 : 0}%` }} />
               </div>
             </li>
           ))}

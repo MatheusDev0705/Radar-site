@@ -385,7 +385,7 @@ export function SiteEditor({
         </div>
       </div>
 
-      <div className="sticky bottom-16 z-30 space-y-2 rounded-2xl border border-line bg-white p-2 shadow-lg md:bottom-2">
+      <div className="sticky bottom-16 z-30 space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-lg md:bottom-2">
         {(message || busy) && (
           <p role="status" className={`rounded-xl px-3 py-2 font-medium ${message && !message.ok && !busy ? "bg-danger-soft text-danger" : "bg-brand-soft"}`}>
             {busy || message?.text}
