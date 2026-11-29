@@ -38,7 +38,7 @@ const SOURCES = [
 export default function DataSourcesPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold">Fontes de dados</h1>
+      <h1 className="text-3xl font-bold sm:text-5xl">Fontes de dados</h1>
       <p>
         O Radar usa só dados públicos de empresas. Não guarda CPF, sócios nem telefone pessoal dos
         donos.

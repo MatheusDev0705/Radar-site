@@ -1,7 +1,8 @@
 # Radar
 
 Ferramenta para achar comércios locais sem site e acompanhar as vendas.
-A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
+Para ligar o servidor, entender o funcionamento e cuidar da segurança, veja o
+[GUIA.md](GUIA.md). A descrição completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
 
 ## Estado em 27/11/2026
 
@@ -65,11 +66,27 @@ Os dois aceitam `-- --dry-run` para conferir sem gravar.
 
 ### 4. Rodar
 
+No dia a dia, use a versão compilada, bem mais rápida:
+
+```
+npm run build   # só na primeira vez e depois de mudar o código
+npm start
+```
+
+Para programar, com atualização automática (mais lento):
+
 ```
 npm run dev
 ```
 
-Abra <http://localhost:3000>.
+Abra <http://localhost:3000>. Os dois comandos aceitam conexões só deste computador;
+para a rede local, veja `start:rede` no [GUIA.md](GUIA.md).
+
+Preencha `OWNER_EMAIL` no `.env.local` com o seu e-mail de login. No `npm start` e na
+hospedagem, sem ele ninguém entra.
+
+A velocidade também depende da região do projeto no Supabase: as telas fazem consultas
+ao banco, e um projeto em São Paulo responde bem mais rápido para quem está no Brasil.
 
 ## Comandos
 
@@ -79,6 +96,7 @@ Abra <http://localhost:3000>.
 | `npm run test:e2e` | testes de tela em 390 px (usa o Edge instalado e um banco simulado) |
 | `E2E_PROD=1 npx playwright test` | os mesmos testes na versão compilada (no Git Bash; rode `npm run build` depois) |
 | `npm run build` | compilação de produção |
+| `npm run seguranca` | confere, só lendo, o que está aberto no projeto real |
 | `npm run relatorio:cnae` | confere os códigos CNAE e atualiza [o relatório](docs/mapeamento-cnae.md) |
 
 ## Como a busca funciona
@@ -101,9 +119,11 @@ são unidos.
 ## Aparência
 
 Modo claro e noturno pelo botão no topo; sem escolha salva, segue o aparelho. As cores
-ficam em `src/app/globals.css` (os pares de texto e fundo têm teste de contraste). No
-Início, cada ponto do radar é um lead; os âmbar esperam por você. As animações
-param quando o aparelho pede menos movimento.
+e as animações ficam em `src/app/globals.css` (os pares de texto e fundo têm teste de
+contraste). No Início, cada ponto do radar é um lead; os âmbar esperam por você, e todos
+acendem quando a varredura passa. A meta do mês aparece num mostrador com ponteiro, e
+cada lead tem uma trilha das etapas do funil. As animações param quando o aparelho pede
+menos movimento.
 
 ## Mapa
 
@@ -204,18 +224,47 @@ também podem ser ajustados na tela **Nichos**; esses ajustes são só seus.
 
 ## Publicar
 
-Ainda não foi feito. A hospedagem precisa das mesmas variáveis do `.env.local`:
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
-`SUPABASE_SECRET_KEY` (usada pela prévia pública e pela localização no mapa),
-`BLOCKLIST_HASH_SECRET` (a **mesma** do computador), `NOMINATIM_USER_AGENT` e, se
-for usar, `GOOGLE_PLACES_API_KEY`. Os scripts de carga rodam só no seu computador.
+Ainda não foi feito. O projeto está preparado para a Vercel: `vercel.json` roda o
+servidor em Portland (`pdx1`), na mesma região do banco atual (`us-west-2`; se o banco
+mudar de região, mude aqui), e `.vercelignore` impede o envio de segredos e arquivos
+locais.
 
-O limite de requisições do contador usa o endereço de rede informado pela
-hospedagem (`x-forwarded-for`). Isso vale na Vercel; em outra, confira.
+### Antes
 
-**Antes de publicar:** os termos da Vercel limitam o plano grátis (Hobby) a uso **pessoal ou não comercial**
-(<https://vercel.com/legal/terms>, seção "Hobby Plan"). Como o Radar serve para vender,
-decida entre o plano pago ou outra hospedagem antes de publicar.
+1. Os termos da Vercel limitam o plano grátis (Hobby) a uso **pessoal ou não comercial**
+   (<https://vercel.com/legal/terms>, seção "Hobby Plan"). Como o Radar serve para
+   vender, use o plano Pro (US$ 20 por mês em <https://vercel.com/pricing>, conferido em
+   28/11/2026) e ajuste o limite de gastos extras. Para outra hospedagem, confira os
+   termos dela.
+2. No Supabase, desligue **"Allow new users to sign up"** e rode `npm run seguranca`.
+
+### Publicar (PowerShell, na pasta do projeto)
+
+1. `npx vercel@latest login`
+2. `npx vercel@latest link` e crie um projeto novo. Se perguntar se quer baixar as
+   variáveis do projeto, responda **não**, para não mexer no seu `.env.local`.
+3. No painel da Vercel, abra o projeto, **Environment Variables**, e cadastre no
+   ambiente **Production** as variáveis abaixo, com os mesmos valores do `.env.local`.
+4. `npx vercel@latest --prod`. No fim aparece o endereço publicado.
+
+| Variável | Tipo | Observação |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Config | |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Config | feita para ficar no navegador |
+| `OWNER_EMAIL` | Config | sem ela ninguém entra |
+| `SUPABASE_SECRET_KEY` | **Secret** | prévia pública e localização no mapa |
+| `BLOCKLIST_HASH_SECRET` | **Secret** | a **mesma** do computador, senão os bloqueios deixam de valer |
+| `NOMINATIM_USER_AGENT` | Config | opcional |
+| `GOOGLE_PLACES_API_KEY` | **Secret** | só se for usar |
+
+Mudou uma variável? Publique de novo: ela não vale para o que já está no ar. Os scripts
+de carga rodam só no seu computador.
+
+### Depois
+
+Entre no endereço publicado, faça uma busca, publique uma prévia e abra o link dela no
+celular. O limite de requisições usa o endereço de rede informado pela hospedagem
+(`x-forwarded-for`) e fica na memória de cada instância.
 
 O plano grátis do Supabase tem 500 MB de banco, 1 GB de arquivos, 2 projetos ativos e
 pausa o projeto depois de 1 semana sem uso (<https://supabase.com/pricing>, conferido

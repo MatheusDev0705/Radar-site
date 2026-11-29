@@ -65,14 +65,14 @@ export function SettingsForm({
         <legend className="sr-only">Fontes de dados</legend>
         <h2 className="text-lg font-bold">Fontes de dados</h2>
         <label className="flex min-h-11 items-center gap-3">
-          <input type="checkbox" name="source_osm_enabled" defaultChecked={checked("source_osm_enabled")} className="size-5 accent-brand" />
+          <input type="checkbox" name="source_osm_enabled" defaultChecked={checked("source_osm_enabled")} className="check" />
           <span className="font-medium">OpenStreetMap</span>
         </label>
         <Field label="Endereço da Overpass" type="url" hint={`Padrão: ${DEFAULT_OVERPASS_URL}`} {...field("overpass_url", settings.overpass_url)} />
         <Field label="Tempo máximo de cada consulta (segundos)" type="number" inputMode="numeric" min={10} max={180} {...field("overpass_timeout_seconds", settings.overpass_timeout_seconds)} />
         <div className="space-y-1 border-t border-line pt-4">
           <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="source_cnpj_enabled" defaultChecked={checked("source_cnpj_enabled")} className="size-5 accent-brand" />
+            <input type="checkbox" name="source_cnpj_enabled" defaultChecked={checked("source_cnpj_enabled")} className="check" />
             <span className="font-medium">CNPJ da Receita Federal</span>
           </label>
           <p className="text-sm text-muted">
@@ -81,7 +81,7 @@ export function SettingsForm({
         </div>
         <div className="space-y-2 border-t border-line pt-4">
           <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="source_google_enabled" defaultChecked={checked("source_google_enabled")} className="size-5 accent-brand" />
+            <input type="checkbox" name="source_google_enabled" defaultChecked={checked("source_google_enabled")} className="check" />
             <span className="font-medium">Google Places (conferência de uma empresa por vez)</span>
           </label>
           <p className="text-sm text-muted">

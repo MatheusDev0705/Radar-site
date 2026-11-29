@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
-/* Dia: verde-petróleo e âmbar de sinalização. */
+/* O Radar é um instrumento de bordo: verde-petróleo para o que você faz,
+   âmbar para o que pede atenção. */
 @theme {
-  --color-paper: #edf2f1;
+  --color-paper: #e8efee;
   --color-surface: #ffffff;
-  --color-ink: #0c2b2e;
+  --color-ink: #07262a;
   --color-muted: #47625f;
   --color-line: #d3dfdd;
   --color-brand: #0b6e68;
@@ -19,6 +20,7 @@
   --color-chart: #00856a;
   /* A tela do radar é escura nos dois temas. */
   --color-scope: #0b3236;
+  --color-scope-deep: #04191d;
   --color-scope-line: #2a6a66;
   --color-scope-light: #7ff0d4;
   --color-scope-text: #e6f6f3;
@@ -29,6 +31,9 @@
 
 :root {
   color-scheme: light;
+  /* Uma volta da varredura do radar (o mesmo tempo em lead-radar.tsx). */
+  --sweep: 6s;
+  --shade: rgb(7 38 42 / 0.28);
 }
 
 /* Noite: azul-petróleo, sem preto puro. */
@@ -49,7 +54,9 @@
   --color-danger-soft: #482522;
   --color-chart: #1fa385;
   --color-scope: #081720;
+  --color-scope-deep: #040d13;
   --color-scope-line: #21565a;
+  --shade: rgb(0 0 0 / 0.6);
 }
 
 body {
@@ -62,6 +69,10 @@ h2,
 h3 {
   font-family: var(--font-display);
   letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 {
+  font-variation-settings: "wdth" 85;
 }
 
 :focus-visible {
@@ -71,13 +82,14 @@ h3 {
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line bg-surface p-4 sm:p-6;
+    @apply relative rounded-3xl border border-line bg-surface p-4 sm:p-6;
+    box-shadow: 0 18px 40px -32px var(--shade);
   }
   .btn,
   .btn-secondary {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+    @apply relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
     transition:
-      transform 0.14s ease,
+      transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
       box-shadow 0.18s ease,
       background-color 0.18s ease,
       border-color 0.18s ease;
@@ -90,53 +102,240 @@ h3 {
   }
   .btn:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--color-brand) 80%, transparent);
+    box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--color-brand) 85%, transparent);
   }
   .btn:active:not(:disabled),
   .btn-secondary:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(0.95);
     box-shadow: none;
   }
+  /* Ao soltar, um eco sai do botão principal, como um sinal enviado. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    /* Cresce só alguns pixels: mais que isso criaria rolagem lateral no celular. */
+    inset: -0.6rem;
+    border: 2px solid var(--color-brand);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.5s ease-out,
+      inset 0.5s ease-out;
+  }
+  .btn:active:not(:disabled)::after {
+    inset: 0;
+    opacity: 0.8;
+    transition: none;
+  }
+
   /* 16px evita o zoom automático do iPhone ao tocar no campo. */
   .input {
-    @apply min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink aria-invalid:border-danger;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    @apply min-h-11 w-full rounded-2xl border border-line bg-surface px-4 py-2 text-base text-ink aria-invalid:border-danger;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .input:focus {
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px var(--color-brand-soft);
+    box-shadow: 0 0 0 4px var(--color-brand-soft);
+  }
+
+  /* Caixa de marcação: o visto se desenha ao marcar. */
+  .check {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: 0.45rem;
+    border: 2px solid color-mix(in srgb, var(--color-muted) 65%, transparent);
+    background: var(--color-surface);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .check::before {
+    content: "";
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--color-on-brand);
+    clip-path: polygon(8% 52%, 22% 38%, 40% 56%, 80% 14%, 94% 28%, 40% 84%);
+    scale: 0;
+    transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .check:checked {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+  }
+  .check:checked::before {
+    scale: 1;
+  }
+  .check:active {
+    scale: 0.85;
+  }
+
+  /* Opção em forma de ficha: acende quando marcada. */
+  .choice {
+    @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2 font-medium select-none;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      transform 0.18s ease;
+  }
+  .choice:hover {
+    border-color: var(--color-brand);
+  }
+  .choice:active {
+    transform: scale(0.98);
+  }
+  .choice:has(:checked) {
+    border-color: var(--color-brand);
+    background: var(--color-brand-soft);
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  /* Seletor em pílula (abas e períodos). */
+  .segmented {
+    @apply rounded-3xl border border-line bg-surface p-1;
+  }
+  .segment {
+    @apply flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-center text-sm font-semibold text-muted;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.15s ease;
+  }
+  .segment:hover {
+    @apply bg-brand-soft text-ink;
+  }
+  .segment:active {
+    transform: scale(0.96);
+  }
+  .segment[aria-current="page"],
+  .segment[aria-selected="true"] {
+    @apply bg-brand text-on-brand;
+    animation: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
   }
 
   /* Nota da empresa: o anel enche até a pontuação. */
   .score-ring {
     background:
-      radial-gradient(closest-side, var(--color-surface) 82%, transparent 84%),
+      radial-gradient(closest-side, var(--color-surface) 78%, transparent 80%),
       conic-gradient(var(--color-brand) calc(var(--fill) * 1%), var(--color-line) 0);
-    animation: ring-fill 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: ring-fill 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transition: scale 0.2s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  .score-ring:hover {
+    scale: 1.08;
+  }
+
+  /* Cartão de empresa: a mira trava nos cantos ao apontar ou selecionar. */
+  .target::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 2px solid var(--color-brand);
+    border-radius: 1.75rem;
+    pointer-events: none;
+    opacity: 0;
+    scale: 1.04;
+    mask:
+      conic-gradient(#000 0 0) top left / 2.25rem 2.25rem no-repeat,
+      conic-gradient(#000 0 0) top right / 2.25rem 2.25rem no-repeat,
+      conic-gradient(#000 0 0) bottom left / 2.25rem 2.25rem no-repeat,
+      conic-gradient(#000 0 0) bottom right / 2.25rem 2.25rem no-repeat;
+    transition:
+      opacity 0.2s ease,
+      scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .target[data-selected="true"]::before {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (hover: hover) {
+    .target:hover::before {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* Ponto âmbar que pulsa: algo pede atenção. */
+  .beacon {
+    position: relative;
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--color-signal);
+  }
+  .beacon::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 2px solid var(--color-signal);
+    border-radius: inherit;
+    animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Barras e botões flutuantes ficam logo acima do menu do celular. */
+  .above-dock {
+    bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + 4.25rem);
+  }
+
+  .pop {
+    animation: pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
   }
 
   .grow-bar {
     transform-origin: left;
-    animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* No funil a barra abre a partir do meio. */
+  .funnel-bar {
+    transform-origin: center;
+    animation: grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Mostrador da meta. */
+  .gauge-fill {
+    animation: gauge-fill 1.2s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+  }
+  .gauge-needle {
+    transform-origin: 100px 100px;
+    transform: rotate(var(--angle));
+    animation: needle 1.4s cubic-bezier(0.3, 1.35, 0.5, 1) both;
+  }
+
+  /* Menus que abrem a partir de um botão. */
+  details[open] > .popover {
+    animation: popover-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   /* Janelas: sobem de baixo no celular, aparecem no centro no computador. */
   .sheet {
-    @apply m-auto max-h-[92dvh] w-[min(100%-1.5rem,32rem)] rounded-2xl border border-line bg-surface p-4 text-ink;
+    @apply m-auto max-h-[92dvh] w-[min(100%-1.5rem,32rem)] rounded-3xl border border-line bg-surface p-4 text-ink;
   }
   .sheet[open] {
-    animation: sheet-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: sheet-in 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.1);
   }
   .sheet::backdrop {
     background: rgb(4 20 24 / 0.65);
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(3px);
   }
   @media (max-width: 640px) {
     .sheet {
       margin: auto 0 0;
       width: 100%;
       max-width: 100%;
-      border-radius: 1.25rem 1.25rem 0 0;
+      border-radius: 1.75rem 1.75rem 0 0;
     }
   }
 }
@@ -148,6 +347,15 @@ h3 {
   aspect-ratio: 1;
   border-radius: 9999px;
   isolation: isolate;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-scope-line) 38%, var(--color-scope)) 0%,
+    var(--color-scope) 45%,
+    var(--color-scope-deep) 100%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-scope-line) 80%, transparent),
+    0 24px 60px -30px rgb(0 0 0 / 0.7);
 }
 .scope-sweep {
   position: absolute;
@@ -155,16 +363,26 @@ h3 {
   border-radius: 9999px;
   background: conic-gradient(
     from 0deg,
-    transparent 0 285deg,
-    color-mix(in srgb, var(--color-scope-light) 6%, transparent) 300deg,
-    color-mix(in srgb, var(--color-scope-light) 45%, transparent) 359deg,
+    transparent 0 230deg,
+    color-mix(in srgb, var(--color-scope-light) 5%, transparent) 280deg,
+    color-mix(in srgb, var(--color-scope-light) 18%, transparent) 335deg,
+    color-mix(in srgb, var(--color-scope-light) 55%, transparent) 359.4deg,
     transparent 360deg
   );
-  animation: sweep 5s linear infinite;
+  animation: sweep var(--sweep) linear infinite;
   pointer-events: none;
+}
+/* Ao ligar, os anéis se desenham. */
+.scope-ring {
+  stroke-dasharray: 1;
+  animation: draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 .blip {
   animation: blip-in 0.5s ease-out both;
+}
+/* O ponto acende quando a varredura passa e vai apagando, como no fósforo. */
+.blip-dot {
+  animation: flare var(--sweep) linear infinite;
 }
 .blip[data-hot="true"]::after {
   content: "";
@@ -173,6 +391,81 @@ h3 {
   border-radius: 9999px;
   border: 2px solid var(--color-signal);
   animation: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.reticle {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff;
+  border-radius: 0.5rem;
+  pointer-events: none;
+  mask:
+    conic-gradient(#000 0 0) top left / 0.65rem 0.65rem no-repeat,
+    conic-gradient(#000 0 0) top right / 0.65rem 0.65rem no-repeat,
+    conic-gradient(#000 0 0) bottom left / 0.65rem 0.65rem no-repeat,
+    conic-gradient(#000 0 0) bottom right / 0.65rem 0.65rem no-repeat;
+  animation: lock-on 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+.bearing {
+  stroke-dasharray: 1;
+  animation: draw 0.35s ease-out both;
+}
+/* No computador a tela do radar inclina na direção do ponteiro. */
+.tilt {
+  transform: perspective(48rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.25s ease-out;
+}
+
+/* Painel escuro com anéis de carta náutica em volta de um centro. */
+.chart-panel {
+  background:
+    repeating-radial-gradient(
+      circle at var(--center-x, 50%) var(--center-y, 70%),
+      transparent 0 4.5rem,
+      color-mix(in srgb, var(--color-scope-line) 24%, transparent) 4.5rem calc(4.5rem + 1px),
+      transparent calc(4.5rem + 1px) calc(4.5rem + 2px)
+    ),
+    radial-gradient(
+      circle at var(--center-x, 50%) var(--center-y, 70%),
+      var(--color-scope) 0%,
+      var(--color-scope-deep) 90%
+    );
+}
+@media (min-width: 768px) {
+  .chart-panel {
+    --center-x: 82%;
+    --center-y: 50%;
+  }
+}
+
+/* A marca dá uma volta quando o ponteiro passa. */
+.logo-sweep {
+  transform-origin: 16px 16px;
+  transition: rotate 0.8s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+a:hover .logo-sweep,
+a:focus-visible .logo-sweep {
+  rotate: 1turn;
+}
+
+/* Arco girando em volta do ícone enquanto a tela seguinte não chega. */
+.nav-pending {
+  position: absolute;
+  inset: -0.4rem;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-right-color: currentColor;
+  /* Só aparece se demorar um pouco, para não piscar. */
+  animation:
+    sweep 0.7s linear infinite,
+    appear 0.1s 0.12s both;
+}
+
+.appear-late {
+  animation: appear 0.3s 0.18s both;
+}
+.page-enter {
+  animation: page-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 /* Movimento ------------------------------------------------------------------- */
@@ -195,7 +488,7 @@ h3 {
 @keyframes sheet-in {
   from {
     opacity: 0;
-    transform: translateY(2.5rem);
+    transform: translateY(3rem) scale(0.98);
   }
 }
 @keyframes sweep {
@@ -209,6 +502,23 @@ h3 {
     scale: 0.2;
   }
 }
+@keyframes flare {
+  0% {
+    opacity: 1;
+    scale: 1.6;
+    filter: drop-shadow(0 0 7px var(--color-scope-light)) brightness(1.3);
+  }
+  30% {
+    opacity: 0.95;
+    scale: 1;
+    filter: drop-shadow(0 0 0 transparent) brightness(1);
+  }
+  100% {
+    opacity: 0.65;
+    scale: 0.92;
+    filter: drop-shadow(0 0 0 transparent) brightness(1);
+  }
+}
 @keyframes ping {
   75%,
   100% {
@@ -216,14 +526,59 @@ h3 {
     transform: scale(2.6);
   }
 }
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes lock-on {
+  from {
+    opacity: 0;
+    scale: 2.4;
+    rotate: -90deg;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0.8;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 -0.4rem;
+  }
+}
+@keyframes gauge-fill {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes needle {
+  from {
+    transform: rotate(-90deg);
+  }
+}
 
 /* Troca de tema: o novo se abre a partir do botão. */
-::view-transition-old(root),
-::view-transition-new(root) {
+:root[data-theme-switching]::view-transition-old(root),
+:root[data-theme-switching]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+:root[data-theme-switching]::view-transition-new(root) {
   animation: theme-reveal 0.55s ease-in-out;
 }
 @keyframes theme-reveal {
@@ -275,7 +630,7 @@ h3 {
   *,
   *::before,
   *::after,
-  ::view-transition-new(root) {
+  :root[data-theme-switching]::view-transition-new(root) {
     animation: none !important;
     transition: none !important;
   }

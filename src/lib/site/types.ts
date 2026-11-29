@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod";
 import { SITE_TEMPLATES } from "@data/niches/types";
 import { FONT_KEYS, PALETTE_KEYS } from "./styles";
 

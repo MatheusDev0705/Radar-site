@@ -4,10 +4,17 @@ import { Download } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { Kanban } from "@/components/crm/kanban";
-import { LeadSummary, StatusSelect, confirmBlock } from "@/components/crm/lead-summary";
+import {
+  LeadSummary,
+  RemoveButton,
+  StatusSelect,
+  confirmBlock,
+  confirmRemove,
+} from "@/components/crm/lead-summary";
 import { LEAD_STATUSES, LEAD_STATUS_LABELS, type LeadStatus } from "@/lib/business";
 import { filterLeads, type Lead, type LeadFilters } from "@/lib/crm";
 import { businessesToCsv, downloadCsv, type CsvContext } from "@/lib/csv";
+import { removeFromCrm } from "../crm-actions";
 import { setLeadStatus } from "./actions";
 
 export function LeadsView({
@@ -24,19 +31,31 @@ export function LeadsView({
   const [filters, setFilters] = useState<LeadFilters>({ text: "", status: "", tag: "", dueOnly: false });
   const [error, setError] = useState("");
   const [, startTransition] = useTransition();
-  // A etapa muda na hora; se o servidor recusar, volta sozinha.
-  const [optimistic, move] = useOptimistic(
+  // A mudança aparece na hora; se o servidor recusar, volta sozinha.
+  const [optimistic, change] = useOptimistic(
     leads,
-    (current, change: { id: string; status: LeadStatus }) =>
-      current.map((l) => (l.id === change.id ? { ...l, status: change.status } : l)),
+    (current, next: { id: string; status: LeadStatus | null }) =>
+      next.status === null
+        ? current.filter((l) => l.id !== next.id)
+        : current.map((l) => (l.id === next.id ? { ...l, status: next.status! } : l)),
   );
 
   function onMove(lead: Lead, status: LeadStatus) {
     if (status === "nao_contatar" && !confirmBlock(lead.business.name)) return;
     setError("");
     startTransition(async () => {
-      move({ id: lead.id, status });
+      change({ id: lead.id, status });
       const result = await setLeadStatus(lead.id, status);
+      if (!result.ok) setError(result.message);
+    });
+  }
+
+  function onRemove(lead: Lead) {
+    if (!confirmRemove(lead.business.name, lead.status)) return;
+    setError("");
+    startTransition(async () => {
+      change({ id: lead.id, status: null });
+      const result = await removeFromCrm(lead.business_id);
       if (!result.ok) setError(result.message);
     });
   }
@@ -67,7 +86,7 @@ export function LeadsView({
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2">
+      <div className="segmented flex sm:w-fit sm:rounded-full">
         {(
           [
             ["list", "Lista", "/leads"],
@@ -78,7 +97,7 @@ export function LeadsView({
             key={key}
             href={href}
             aria-current={view === key ? "page" : undefined}
-            className={view === key ? "btn flex-1 sm:flex-none" : "btn-secondary flex-1 sm:flex-none"}
+            className="segment flex-1 sm:min-w-32"
           >
             {label}
           </Link>
@@ -114,7 +133,7 @@ export function LeadsView({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex min-h-11 items-center gap-3">
-          <input type="checkbox" className="size-5 accent-brand" checked={filters.dueOnly} onChange={(e) => set({ dueOnly: e.target.checked })} />
+          <input type="checkbox" className="check" checked={filters.dueOnly} onChange={(e) => set({ dueOnly: e.target.checked })} />
           Só follow-ups de hoje ou atrasados
         </label>
         <button type="button" className="btn-secondary text-sm" onClick={exportCsv}>
@@ -124,7 +143,7 @@ export function LeadsView({
       {error && <p role="alert" className="font-medium text-danger">{error}</p>}
 
       {view === "kanban" ? (
-        <Kanban leads={filtered} today={today} onMove={onMove} />
+        <Kanban leads={filtered} today={today} onMove={onMove} onRemove={onRemove} />
       ) : (
         <>
           {filtered.length === 0 && <p className="card">Nenhum lead com estes filtros.</p>}
@@ -133,6 +152,7 @@ export function LeadsView({
               <li key={lead.id} aria-label={lead.business.name} className="card space-y-3">
                 <LeadSummary lead={lead} today={today} />
                 <StatusSelect lead={lead} onMove={onMove} />
+                <RemoveButton name={lead.business.name} onClick={() => onRemove(lead)} />
               </li>
             ))}
           </ul>

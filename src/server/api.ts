@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { supabaseEnv } from "@/lib/env";
+import { isOwner, readLimited } from "@/lib/security";
 import { createClient } from "./supabase/server";
 
 export class ApiError extends Error {
@@ -24,6 +25,7 @@ export async function withUser(handler: (context: UserContext) => Promise<unknow
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
     if (!data?.claims) throw new ApiError(401, "Sua sessão acabou. Entre de novo.");
+    if (!isOwner(data.claims.email)) throw new ApiError(403, "Esta conta não tem acesso.");
     const result = await handler({ supabase, userId: data.claims.sub });
     return result instanceof Response ? result : Response.json(result ?? { ok: true });
   } catch (error) {
@@ -36,13 +38,19 @@ export async function withUser(handler: (context: UserContext) => Promise<unknow
 }
 
 /** Lê e valida o corpo. Exigir JSON também barra envios vindos de outros sites. */
-export async function readBody<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+export async function readBody<T>(
+  request: Request,
+  schema: z.ZodType<T>,
+  maxBytes = 100_000,
+): Promise<T> {
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
     throw new ApiError(415, "Envie os dados em JSON.");
   }
+  const bytes = await readLimited(request, maxBytes);
+  if (!bytes) throw new ApiError(413, "Dados grandes demais.");
   let json: unknown;
   try {
-    json = await request.json();
+    json = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     throw new ApiError(400, "JSON inválido.");
   }

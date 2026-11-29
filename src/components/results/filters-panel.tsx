@@ -36,7 +36,7 @@ function Select({
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" className="size-5 accent-brand" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="check" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
   );

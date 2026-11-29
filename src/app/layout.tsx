@@ -4,7 +4,12 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
-const title = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-title" });
+// Com os eixos de largura e tamanho óptico, os títulos ficam condensados e firmes.
+const title = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-title",
+  axes: ["opsz", "wdth"],
+});
 
 export const metadata: Metadata = {
   title: { default: "Radar", template: "%s · Radar" },

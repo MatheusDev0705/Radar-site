@@ -1,9 +1,11 @@
-import { Check, Circle, Search } from "lucide-react";
+import { Check, ChevronRight, Circle, Search } from "lucide-react";
 import Link from "next/link";
 import { ActivityChart } from "@/components/dashboard/activity-chart";
 import { GoalForm } from "@/components/dashboard/goal-form";
+import { GoalGauge } from "@/components/dashboard/goal-gauge";
 import { LeadRadar } from "@/components/radar/lead-radar";
 import { PreviewStats } from "@/components/site-editor/preview-stats";
+import { CountUpBRL } from "@/components/ui/count-up";
 import { LEAD_STATUS_LABELS } from "@/lib/business";
 import {
   PERIODS,
@@ -51,11 +53,25 @@ function Setup({ steps }: { steps: { done: boolean; title: string; detail: strin
   );
 }
 
+/** O toque em qualquer ponto da linha abre o lead. */
 const LeadLink = ({ id, name }: { id: string; name: string }) => (
-  <Link href={`/leads/${id}`} className="font-semibold underline decoration-line underline-offset-4">
+  <Link href={`/leads/${id}`} className="font-semibold underline decoration-line underline-offset-4 after:absolute after:inset-0">
     {name}
   </Link>
 );
+
+/** Linha de um assunto pendente, com o sinal âmbar. */
+function Waiting({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <li className="group relative flex items-center gap-3 rounded-2xl bg-paper px-4 py-3 transition-colors hover:bg-signal-soft">
+      <span aria-hidden className="beacon mt-2 self-start" />
+      <div className="min-w-0 flex-1">{children}</div>
+      {action ?? (
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-1" />
+      )}
+    </li>
+  );
+}
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { periodo } = await searchParams;
@@ -96,19 +112,19 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-scope p-5 text-scope-text sm:p-8 md:grid-cols-[1fr_18rem]">
+      <div className="chart-panel grid items-center gap-8 overflow-hidden rounded-[2rem] p-6 text-scope-text sm:p-10 md:grid-cols-[1fr_20rem]">
         <div className="space-y-5">
-          <h1 className="text-3xl font-bold sm:text-5xl">Olá{settings.display_name ? `, ${settings.display_name}` : ""}!</h1>
+          <h1 className="text-5xl leading-[0.95] font-bold sm:text-7xl">Olá{settings.display_name ? `, ${settings.display_name}` : ""}!</h1>
           <p className="max-w-md text-lg opacity-90">
             {pending.total > 0
               ? `${pending.total} ${pending.total === 1 ? "assunto espera" : "assuntos esperam"} sua resposta.`
               : "Nada pendente. Bom momento para procurar empresas novas."}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/buscar" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-signal px-6 font-bold text-on-signal transition hover:-translate-y-0.5 hover:shadow-lg active:scale-95">
-              <Search aria-hidden className="size-5" /> Buscar empresas
+            <Link href="/buscar" className="group inline-flex min-h-13 items-center gap-2 rounded-full bg-signal px-7 font-bold text-on-signal shadow-[0_14px_34px_-14px_var(--color-signal)] transition hover:-translate-y-0.5 active:scale-95">
+              <Search aria-hidden className="size-5 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12" /> Buscar empresas
             </Link>
-            <Link href="/empresas/nova" className="inline-flex min-h-12 items-center rounded-xl border border-scope-line px-5 font-semibold transition hover:bg-white/10 active:scale-95">
+            <Link href="/empresas/nova" className="inline-flex min-h-13 items-center rounded-full border border-scope-line bg-white/5 px-6 font-semibold transition hover:bg-white/15 active:scale-95">
               Adicionar empresa
             </Link>
           </div>
@@ -118,126 +134,127 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       {setup.some((s) => !s.done) && <Setup steps={setup} />}
 
-      <section className="card space-y-3 !border-signal" aria-labelledby="esperando">
-        <h2 id="esperando" className="text-lg font-bold">
-          Esperando sua resposta ({pending.total})
-        </h2>
-        {pending.total === 0 && <p className="text-muted">Nada pendente agora.</p>}
-        <ul className="divide-y divide-line">
-          {pending.clicks.map(({ event, lead }) => (
-            <li key={`c${event.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <div>
+      <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <section className={`card space-y-2 ${pending.total > 0 ? "!border-signal" : ""}`} aria-labelledby="esperando">
+          <h2 id="esperando" className="text-xl font-bold">
+            Esperando sua resposta ({pending.total})
+          </h2>
+          {pending.total === 0 && <p className="text-muted">Nada pendente agora.</p>}
+          <ul className="space-y-2">
+            {pending.clicks.map(({ event, lead }) => (
+              <Waiting
+                key={`c${event.id}`}
+                action={
+                  <form action={markClicksSeen.bind(null, [event.id])} className="relative z-10">
+                    <button type="submit" className="btn-secondary text-sm">Já vi</button>
+                  </form>
+                }
+              >
                 <p className="font-bold text-brand">Clicou em “Quero esse site”</p>
                 <p><LeadLink id={lead.id} name={lead.name} /></p>
                 <p className="text-sm text-muted">{formatDateTime(event.created_at)}</p>
-              </div>
-              <form action={markClicksSeen.bind(null, [event.id])}>
-                <button type="submit" className="btn-secondary text-sm">Já vi</button>
-              </form>
-            </li>
-          ))}
-          {pending.replies.map(({ lead, since }) => (
-            <li key={`r${lead.id}`} className="py-3">
-              <p className="font-bold">Respondeu e está parado</p>
-              <p><LeadLink id={lead.id} name={lead.name} /></p>
-              <p className="text-sm text-muted">Sem ação sua desde {formatDateTime(since)}.</p>
-            </li>
-          ))}
-          {pending.followups.map((lead) => (
-            <li key={`f${lead.id}`} className="py-3">
-              <p className="font-bold">
-                Follow-up {lead.next_action_on! < today ? `atrasado desde ${formatDate(lead.next_action_on!)}` : "para hoje"}
-              </p>
-              <p><LeadLink id={lead.id} name={lead.name} /></p>
-              {lead.next_action && <p className="text-sm text-muted">{lead.next_action}</p>}
-            </li>
-          ))}
-        </ul>
-      </section>
+              </Waiting>
+            ))}
+            {pending.replies.map(({ lead, since }) => (
+              <Waiting key={`r${lead.id}`}>
+                <p className="font-bold">Respondeu e está parado</p>
+                <p><LeadLink id={lead.id} name={lead.name} /></p>
+                <p className="text-sm text-muted">Sem ação sua desde {formatDateTime(since)}.</p>
+              </Waiting>
+            ))}
+            {pending.followups.map((lead) => (
+              <Waiting key={`f${lead.id}`}>
+                <p className="font-bold">
+                  Follow-up {lead.next_action_on! < today ? `atrasado desde ${formatDate(lead.next_action_on!)}` : "para hoje"}
+                </p>
+                <p><LeadLink id={lead.id} name={lead.name} /></p>
+                {lead.next_action && <p className="text-sm text-muted">{lead.next_action}</p>}
+              </Waiting>
+            ))}
+          </ul>
+        </section>
 
-      <section className="card space-y-3" aria-labelledby="faturamento">
-        <h2 id="faturamento" className="text-lg font-bold">Faturamento do mês</h2>
-        <p className="font-display text-4xl font-bold">{formatBRL(revenue.total)}</p>
-        <dl className="grid gap-2 sm:grid-cols-2">
-          <div className="rounded-xl bg-paper p-3">
-            <dt className="text-sm text-muted">Criações fechadas no mês ({revenue.setupCount})</dt>
-            <dd className="text-xl font-bold">{formatBRL(revenue.setup)}</dd>
-          </div>
-          <div className="rounded-xl bg-paper p-3">
-            <dt className="text-sm text-muted">Mensalidades ativas ({revenue.monthlyCount})</dt>
-            <dd className="text-xl font-bold">{formatBRL(revenue.monthly)}</dd>
-          </div>
-        </dl>
-        {settings.monthly_goal_cents > 0 ? (
-          <div className="space-y-1">
-            <div
-              role="progressbar"
-              aria-label="Meta do mês"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.min(percent, 100)}
-              className="h-4 overflow-hidden rounded-full bg-brand-soft"
-            >
-              <div className="grow-bar h-full rounded-full bg-brand" style={{ width: `${Math.min(percent, 100)}%` }} />
-            </div>
-            <p className="text-sm">
+        <section className="card space-y-4" aria-labelledby="faturamento">
+          <h2 id="faturamento" className="text-xl font-bold">Faturamento do mês</h2>
+          {settings.monthly_goal_cents > 0 && <GoalGauge percent={percent} />}
+          <p className={`font-display text-5xl font-bold tabular-nums ${settings.monthly_goal_cents > 0 ? "text-center" : ""}`}>
+            <CountUpBRL cents={revenue.total} />
+          </p>
+          {settings.monthly_goal_cents > 0 ? (
+            <p className="-mt-2 text-center text-sm">
               <strong>{percent}%</strong> da meta de {formatBRL(settings.monthly_goal_cents)}
             </p>
-          </div>
-        ) : (
-          <p className="text-muted">Defina uma meta para acompanhar o progresso.</p>
-        )}
-        <GoalForm goal={settings.monthly_goal_cents} />
-      </section>
+          ) : (
+            <p className="text-muted">Defina uma meta para acompanhar o progresso.</p>
+          )}
+          <dl className="divide-y divide-line border-y border-line">
+            <div className="flex items-baseline justify-between gap-3 py-3">
+              <dt className="text-sm text-muted">Criações fechadas no mês ({revenue.setupCount})</dt>
+              <dd className="font-display text-xl font-bold tabular-nums">{formatBRL(revenue.setup)}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 py-3">
+              <dt className="text-sm text-muted">Mensalidades ativas ({revenue.monthlyCount})</dt>
+              <dd className="font-display text-xl font-bold tabular-nums">{formatBRL(revenue.monthly)}</dd>
+            </div>
+          </dl>
+          <GoalForm goal={settings.monthly_goal_cents} />
+        </section>
+      </div>
 
-      <nav aria-label="Período do funil e das prévias" className="flex gap-2 overflow-x-auto pb-1">
+      <nav aria-label="Período do funil e das prévias" className="segmented grid grid-cols-3 sm:mx-auto sm:flex sm:w-fit sm:rounded-full">
         {Object.entries(PERIODS).map(([value, label]) => (
           <Link
             key={value}
             href={`/?periodo=${value}`}
             scroll={false}
             aria-current={value === key ? "page" : undefined}
-            className={`shrink-0 text-sm ${value === key ? "btn" : "btn-secondary"}`}
+            className="segment !px-2 sm:!px-4"
           >
             {label}
           </Link>
         ))}
       </nav>
 
-      <section className="card space-y-3" aria-labelledby="funil">
-        <h2 id="funil" className="text-lg font-bold">Funil</h2>
-        <p className="text-sm text-muted">
-          {steps.total} {steps.total === 1 ? "lead adicionado" : "leads adicionados"} no período. A barra
-          mostra quantos chegaram a cada etapa.
-        </p>
-        <ol className="space-y-3">
-          {steps.steps.map((step) => (
-            <li key={step.status} className="space-y-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="font-semibold">{LEAD_STATUS_LABELS[step.status]}</span>
-                <span className="text-sm">
-                  <strong>{step.reached}</strong> {step.reached === 1 ? "chegou" : "chegaram"} · {step.now} agora
+      <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <section className="card space-y-4" aria-labelledby="funil">
+          <h2 id="funil" className="text-xl font-bold">Funil</h2>
+          <p className="text-sm text-muted">
+            {steps.total} {steps.total === 1 ? "lead adicionado" : "leads adicionados"} no período. A barra
+            mostra quantos chegaram a cada etapa.
+          </p>
+          <ol className="space-y-3 sm:space-y-4">
+            {steps.steps.map((step, index) => (
+              <li key={step.status} className="space-y-1.5 text-center sm:grid sm:grid-cols-[7.5rem_1fr] sm:items-center sm:gap-x-3 sm:gap-y-1 sm:space-y-0">
+                <p className="font-semibold sm:text-left">{LEAD_STATUS_LABELS[step.status]}</p>
+                <div aria-hidden className="flex h-4 justify-center rounded-full bg-paper sm:h-6">
+                  <div
+                    className="funnel-bar h-full rounded-full bg-chart"
+                    style={{
+                      width: `${steps.total ? (step.reached / steps.total) * 100 : 0}%`,
+                      animationDelay: `${index * 0.08}s`,
+                    }}
+                  />
+                </div>
+                <p className="text-sm text-muted sm:col-start-2">
+                  <strong className="text-ink">{step.reached}</strong> {step.reached === 1 ? "chegou" : "chegaram"} · {step.now} agora
                   {step.rate !== null && ` · ${step.rate}% da anterior`}
-                </span>
-              </div>
-              <div aria-hidden className="h-3 overflow-hidden rounded bg-paper">
-                <div className="grow-bar h-full rounded bg-chart" style={{ width: `${steps.total ? (step.reached / steps.total) * 100 : 0}%` }} />
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="text-sm text-muted">
-          Perdidos: {steps.lost} · Não querem contato: {steps.blocked}
-        </p>
-      </section>
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="border-t border-line pt-3 text-sm text-muted">
+            Perdidos: {steps.lost} · Não querem contato: {steps.blocked}
+          </p>
+        </section>
 
-      <section className="card space-y-3" aria-labelledby="previas">
-        <h2 id="previas" className="text-lg font-bold">Prévias no período</h2>
-        <PreviewStats stats={previewTotals(data.preview, period)} />
-      </section>
+        <section className="card space-y-3" aria-labelledby="previas">
+          <h2 id="previas" className="text-xl font-bold">Prévias no período</h2>
+          <PreviewStats stats={previewTotals(data.preview, period)} />
+        </section>
+      </div>
 
       <section className="card space-y-3" aria-labelledby="atividade">
-        <h2 id="atividade" className="text-lg font-bold">Atividade dos últimos 7 dias</h2>
+        <h2 id="atividade" className="text-xl font-bold">Atividade dos últimos 7 dias</h2>
         <ActivityChart days={weeklyActivity(data, today)} />
       </section>
     </>

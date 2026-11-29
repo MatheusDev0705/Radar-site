@@ -36,7 +36,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/municipios/
 export async function POST(request: Request, ctx: RouteContext<"/api/municipios/[codigo]/bairros">) {
   return withUser(async ({ supabase, userId }) => {
     const ibge = code((await ctx.params).codigo);
-    const { neighborhoods } = await readBody(request, body);
+    const { neighborhoods } = await readBody(request, body, 4_500_000);
     unwrap(
       await supabase.from("neighborhoods").upsert(
         neighborhoods.map((n) => ({

@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2, Grid2x2, LocateFixed, Map as MapIcon, Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,10 +24,10 @@ export interface NicheOption {
 }
 
 const REGIONS = [
-  { value: "city", label: "Cidade inteira" },
-  { value: "neighborhoods", label: "Bairros" },
-  { value: "radius", label: "Raio no mapa" },
-  { value: "state", label: "Estado inteiro" },
+  { value: "city", label: "Cidade inteira", icon: Building2 },
+  { value: "neighborhoods", label: "Bairros", icon: Grid2x2 },
+  { value: "radius", label: "Raio no mapa", icon: LocateFixed },
+  { value: "state", label: "Estado inteiro", icon: MapIcon },
 ] as const;
 
 type SearchSource = "osm" | "cnpj";
@@ -113,7 +114,7 @@ export function SearchForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <section className="card space-y-4">
-        <h2 className="text-lg font-bold">Onde</h2>
+        <h2 className="text-xl font-bold">Onde</h2>
         <CityPicker
           value={city}
           onChange={(next) => {
@@ -125,19 +126,17 @@ export function SearchForm({
         <fieldset className="space-y-3">
           <legend className="font-medium">Região</legend>
           <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {REGIONS.map((option) => (
-              <label
-                key={option.value}
-                className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line px-2 text-center text-sm font-semibold has-checked:border-brand has-checked:bg-brand-soft"
-              >
+            {REGIONS.map(({ value, label, icon: Icon }) => (
+              <label key={value} className="choice group !min-h-20 flex-col justify-center !gap-1.5 text-center text-sm font-semibold">
                 <input
                   type="radio"
                   name="region"
                   className="sr-only"
-                  checked={regionType === option.value}
-                  onChange={() => setRegionType(option.value)}
+                  checked={regionType === value}
+                  onChange={() => setRegionType(value)}
                 />
-                {option.label}
+                <Icon aria-hidden className="size-6 text-brand transition-transform duration-300 group-has-checked:scale-125" />
+                {label}
               </label>
             ))}
           </div>
@@ -198,12 +197,12 @@ export function SearchForm({
       {available.length > 1 && (
         <fieldset className="card">
           <legend className="sr-only">Fontes</legend>
-          <h2 className="text-lg font-bold">Fontes</h2>
+          <h2 className="mb-2 text-xl font-bold">Fontes</h2>
           {available.map((source) => (
-            <label key={source} className="flex min-h-11 items-center gap-3">
+            <label key={source} className="choice mb-2 last:mb-0">
               <input
                 type="checkbox"
-                className="size-5 accent-brand"
+                className="check"
                 checked={sources.includes(source)}
                 onChange={(e) =>
                   setSources(e.target.checked ? [...sources, source] : sources.filter((s) => s !== source))
@@ -216,7 +215,7 @@ export function SearchForm({
       )}
 
       <section className="card space-y-3">
-        <h2 className="text-lg font-bold">O quê</h2>
+        <h2 className="text-xl font-bold">O quê</h2>
         <div className="space-y-1">
           <label htmlFor="category" className="block font-medium">
             Categoria
@@ -229,10 +228,10 @@ export function SearchForm({
             ))}
           </select>
         </div>
-        <label className="flex min-h-11 items-center gap-3 font-semibold">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 font-semibold">
           <input
             type="checkbox"
-            className="size-5 accent-brand"
+            className="check"
             checked={allChosen}
             onChange={(e) => {
               const slugs = inCategory.map((n) => n.slug);
@@ -242,12 +241,13 @@ export function SearchForm({
           />
           Categoria inteira
         </label>
-        <div className="grid gap-x-4 sm:grid-cols-2">
+        {/* A chave anima a lista quando a categoria muda. */}
+        <div key={category} className="page-enter grid gap-2 sm:grid-cols-2">
           {inCategory.map((n) => (
-            <label key={n.slug} className="flex min-h-11 items-center gap-3">
+            <label key={n.slug} className="choice">
               <input
                 type="checkbox"
-                className="size-5 accent-brand"
+                className="check"
                 checked={chosen.includes(n.slug)}
                 onChange={(e) =>
                   setChosen(
@@ -269,9 +269,13 @@ export function SearchForm({
           {error}
         </p>
       )}
-      <button type="submit" className="btn w-full sm:w-auto" disabled={sending}>
-        {sending ? "Criando a busca…" : "Buscar empresas"}
-      </button>
+      {/* Com um nicho escolhido, o botão acompanha a rolagem no celular. */}
+      <div className={chosen.length > 0 ? "above-dock sticky z-20 md:static" : ""}>
+        <button type="submit" className="btn min-h-14 w-full text-lg shadow-xl sm:w-auto sm:px-10" disabled={sending}>
+          <Search aria-hidden className={`size-5 ${sending ? "animate-spin" : ""}`} />
+          {sending ? "Criando a busca…" : "Buscar empresas"}
+        </button>
+      </div>
     </form>
   );
 }

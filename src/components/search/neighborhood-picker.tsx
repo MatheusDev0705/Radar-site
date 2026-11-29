@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { batchBySize } from "@/lib/batch";
 import { api } from "@/lib/client-api";
 import { buildNeighborhoodQuery, parseNeighborhoods, runOverpass } from "@/lib/overpass";
 import { normalizeText } from "@/lib/text";
@@ -48,9 +49,9 @@ export function NeighborhoodPicker({
               setStatus(`Servidor ocupado. Nova tentativa em ${seconds} segundos…`),
           });
           const parsed = parseNeighborhoods(response.elements);
-          // Em lotes, para respeitar o limite de tamanho de cada envio.
-          for (let i = 0; i < parsed.length; i += 40) {
-            await api(url, { neighborhoods: parsed.slice(i, i + 40) }, controller.signal);
+          // Em lotes: a hospedagem recusa envios acima de 4,5 MB.
+          for (const neighborhoods of batchBySize(parsed, 40, 3_000_000)) {
+            await api(url, { neighborhoods }, controller.signal);
           }
           list = parsed.map(({ id, name }) => ({ id, name }));
         }
@@ -115,7 +116,7 @@ export function NeighborhoodPicker({
             <label className="flex min-h-11 items-center gap-3 px-3 hover:bg-brand-soft">
               <input
                 type="checkbox"
-                className="size-5 accent-brand"
+                className="check"
                 checked={isSelected(n.id)}
                 onChange={(e) =>
                   onChange(

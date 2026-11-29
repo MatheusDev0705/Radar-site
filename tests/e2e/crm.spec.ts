@@ -88,8 +88,38 @@ test("lead: etapas, kanban, nota, valores, CSV e exclusão", async ({ page }) =>
   await page.getByRole("link", { name: "Padaria Beta" }).click();
   await expect(page.getByRole("button", { name: "WhatsApp" })).toHaveCount(0);
 
-  await page.getByText("Remover ou apagar").click();
+  await page.getByText("Apagar a pedido da empresa").click();
   await page.getByRole("button", { name: "Apagar dados da empresa" }).click();
   await expect(page).toHaveURL(/\/leads$/);
   await expect(page.getByRole("listitem", { name: "Padaria Beta" })).toHaveCount(0);
+
+  // Tira do CRM pela lista; a empresa continua na busca.
+  const remove = page.getByRole("button", { name: "Tirar do CRM: Padaria Alfa" });
+  await remove.click();
+  await expect(page.getByRole("listitem", { name: "Padaria Alfa" })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("listitem", { name: "Padaria Alfa" })).toHaveCount(0);
+
+  // Pelo cartão da busca: adiciona de volta e tira de novo.
+  await page.goto("/buscas");
+  await page.getByRole("link", { name: /Padaria e confeitaria/ }).first().click();
+  const card = page.getByRole("article", { name: "Padaria Alfa" });
+  await expect(card.getByText(/^CRM:/)).toHaveCount(0);
+  await card.getByRole("button", { name: "CRM", exact: true }).click();
+  await expect(card.getByText("CRM: Novo")).toBeVisible();
+  await expectNoSideScroll(page);
+  await remove.click();
+  await expect(card.getByText(/^CRM:/)).toHaveCount(0);
+  await expect(card.getByRole("button", { name: "CRM", exact: true })).toBeVisible();
+
+  // Pela tela do lead.
+  await card.getByRole("button", { name: "CRM", exact: true }).click();
+  await expect(card.getByText("CRM: Novo")).toBeVisible();
+  await page.reload();
+  await card.getByRole("link", { name: "Abrir no CRM" }).click();
+  await expect(page.getByLabel("Etapa", { exact: true })).toBeVisible();
+  await shot(page, "33-lead-tirar");
+  await remove.click();
+  await expect(page).toHaveURL(/\/leads$/);
+  await expect(page.getByRole("listitem", { name: "Padaria Alfa" })).toHaveCount(0);
 });

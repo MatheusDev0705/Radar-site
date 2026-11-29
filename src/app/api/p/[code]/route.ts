@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { readLimited } from "@/lib/security";
 import { deviceOf, isBot } from "@/lib/visitor";
-import { CODE, dailyVisitor, visitorUserId } from "@/server/preview";
+import { CODE, allowPublic, dailyVisitor, visitorUserId } from "@/server/preview";
 import { adminClient } from "@/server/supabase/admin";
 
 const event = z.object({ kind: z.enum(["visit", "cta"]) });
@@ -13,13 +14,13 @@ const done = () => new Response(null, { status: 204 });
 export async function POST(request: Request, ctx: RouteContext<"/api/p/[code]">) {
   const { code } = await ctx.params;
   const agent = request.headers.get("user-agent");
-  if (!CODE.test(code) || isBot(agent)) return done();
+  if (!CODE.test(code) || isBot(agent) || !allowPublic("event", request.headers)) return done();
 
-  const text = await request.text();
-  if (text.length > 100) return done();
+  const bytes = await readLimited(request, 100);
+  if (!bytes) return done();
   let kind: "visit" | "cta";
   try {
-    kind = event.parse(JSON.parse(text)).kind;
+    kind = event.parse(JSON.parse(new TextDecoder().decode(bytes))).kind;
   } catch {
     return done();
   }

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readLimited } from "@/lib/security";
 import { ApiError, parseId, withUser } from "@/server/api";
 import { unwrap } from "@/server/data";
 import { BUCKET } from "@/server/sites";
@@ -23,8 +24,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/sites/[id]/
     if (!request.headers.get("content-type")?.startsWith("image/")) {
       throw new ApiError(415, "Envie uma imagem.");
     }
-    const bytes = new Uint8Array(await request.arrayBuffer());
-    if (bytes.length > MAX_BYTES) throw new ApiError(413, "A imagem precisa ter até 2 MB.");
+    const bytes = await readLimited(request, MAX_BYTES);
+    if (!bytes) throw new ApiError(413, "A imagem precisa ter até 2 MB.");
     const kind = detect(bytes);
     if (!kind) throw new ApiError(415, "Use uma imagem JPG, PNG ou WebP.");
 

@@ -43,6 +43,8 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: E2E.publishableKey,
         SUPABASE_SECRET_KEY: E2E.secretKey,
         BLOCKLIST_HASH_SECRET: "chave-de-bloqueio-so-para-testes",
+        // Vale por cima do dono real que estiver no .env.local.
+        OWNER_EMAIL: E2E.email,
         GOOGLE_PLACES_API_KEY: "chave-de-teste",
         GOOGLE_PLACES_URL: `${supabaseUrl}/places`,
         // Os testes nunca consultam os serviços de verdade.

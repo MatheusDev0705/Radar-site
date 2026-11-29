@@ -1,6 +1,6 @@
 import { renderSite } from "@/lib/site/render";
 import { siteContentSchema, type SiteContent } from "@/lib/site/types";
-import { CODE, PREVIEW_CSP, visitorUserId } from "@/server/preview";
+import { CODE, PREVIEW_CSP, allowPublic, visitorUserId } from "@/server/preview";
 import { publicAssets } from "@/server/sites";
 import { adminClient } from "@/server/supabase/admin";
 
@@ -23,6 +23,12 @@ const GONE = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><met
 /** Página pública da prévia. Mostra só o que está no site. */
 export async function GET(request: Request, ctx: RouteContext<"/p/[code]">) {
   const { code } = await ctx.params;
+  if (!allowPublic("page", request.headers)) {
+    return new Response("Muitos acessos. Tente de novo em um minuto.", {
+      status: 429,
+      headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" },
+    });
+  }
   let preview: Preview | null = null;
   if (CODE.test(code)) {
     const { data, error } = await adminClient().rpc("public_preview", { p_code: code });

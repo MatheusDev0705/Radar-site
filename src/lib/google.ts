@@ -7,7 +7,7 @@
  * outro fornecedor. Por isso o resultado é só mostrado na hora, com a
  * atribuição, e apenas o place_id é guardado, quando você confirma.
  */
-import { z } from "zod";
+import { z } from "./zod";
 
 export const PLACES_URL = "https://places.googleapis.com/v1/places:searchText";
 

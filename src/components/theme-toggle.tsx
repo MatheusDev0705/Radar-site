@@ -35,7 +35,10 @@ export function ThemeToggle() {
     const box = event.currentTarget.getBoundingClientRect();
     root().style.setProperty("--reveal-x", `${box.left + box.width / 2}px`);
     root().style.setProperty("--reveal-y", `${box.top + box.height / 2}px`);
-    document.startViewTransition(() => flushSync(() => apply(next)));
+    // A marca limita a animação de abertura a esta troca.
+    root().setAttribute("data-theme-switching", "");
+    const transition = document.startViewTransition(() => flushSync(() => apply(next)));
+    void transition.finished.finally(() => root().removeAttribute("data-theme-switching"));
   }
 
   return (

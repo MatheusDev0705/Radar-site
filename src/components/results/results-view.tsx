@@ -156,7 +156,7 @@ export function ResultsView({
     <div className="space-y-4">
       <NoSiteNotice />
 
-      <div role="tablist" aria-label="Tipo de empresa" className="flex gap-2">
+      <div role="tablist" aria-label="Tipo de empresa" className="segmented flex rounded-full">
         {([
           ["list", "Empresas"],
           ["chains", `Redes e franquias (${chains})`],
@@ -166,7 +166,7 @@ export function ResultsView({
             type="button"
             role="tab"
             aria-selected={filters.tab === tab}
-            className={filters.tab === tab ? "btn flex-1 !px-3 text-sm" : "btn-secondary flex-1 !px-3 text-sm"}
+            className="segment flex-1 !px-3"
             onClick={() => change({ ...filters, tab })}
           >
             {label}
@@ -192,9 +192,13 @@ export function ResultsView({
         </div>
       </details>
 
-      <p role="status" className="font-semibold">
+      <p role="status" className="font-display flex items-center gap-2 text-2xl font-bold">
         {filtered.length} {filtered.length === 1 ? "empresa" : "empresas"}
-        {verifying && " · conferindo domínios…"}
+        {verifying && (
+          <span className="flex items-center gap-2 font-sans text-sm font-semibold text-muted">
+            <span aria-hidden className="beacon" /> conferindo domínios…
+          </span>
+        )}
       </p>
       {filters.tab === "list" && !filters.siteClasses.includes("site") && hiddenSites > 0 && (
         <p className="text-sm text-muted">
@@ -208,7 +212,7 @@ export function ResultsView({
           <label className="flex min-h-11 items-center gap-3 pr-2">
             <input
               type="checkbox"
-              className="size-5 accent-brand"
+              className="check"
               checked={chosen.length === filtered.length}
               onChange={(e) => setSelected(new Set(e.target.checked ? filtered.map((b) => b.id) : []))}
             />
@@ -268,7 +272,7 @@ export function ResultsView({
       {!wide && (
         <button
           type="button"
-          className="btn fixed right-4 bottom-20 z-[1040] shadow-lg"
+          className="btn above-dock !fixed right-4 z-[1040] shadow-lg"
           onClick={() => setMobileMap(!mobileMap)}
         >
           {mobileMap ? <List aria-hidden className="size-5" /> : <MapIcon aria-hidden className="size-5" />}

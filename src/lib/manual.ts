@@ -1,5 +1,5 @@
 /** Empresa digitada por você (achada no Maps, na rua ou por indicação). */
-import { z } from "zod";
+import { z } from "./zod";
 import type { Candidate } from "./osm-candidate";
 import { normalizePhone } from "./phone";
 import { toUrl } from "./site-class";

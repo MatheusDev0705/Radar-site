@@ -24,7 +24,7 @@ const body = z.object({
 export async function POST(request: Request, ctx: RouteContext<"/api/searches/[id]/ingest">) {
   return withUser(async (context) => {
     const id = parseId((await ctx.params).id);
-    const { elements } = await readBody(request, body);
+    const { elements } = await readBody(request, body, 2_000_000);
     await ingestElements(context, id, elements);
   });
 }

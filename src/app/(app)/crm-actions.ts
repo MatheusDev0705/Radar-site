@@ -1,7 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/server/auth";
+import { removeSiteFiles } from "@/server/sites";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; message: string };
 
@@ -39,6 +41,19 @@ export async function registerMessage(
     };
   }
   return { ok: true, leadId: data as string };
+}
+
+/** Tira a empresa do CRM sem bloquear. Notas, histórico e site do lead vão junto. */
+export async function removeFromCrm(businessId: string): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  const id = z.uuid().parse(businessId);
+  const leads = await supabase.from("leads").select("id").eq("business_id", id);
+  if (leads.error) return { ok: false, message: FAILED };
+  await removeSiteFiles(supabase, userId, leads.data.map((l) => l.id as string));
+  const { error } = await supabase.from("leads").delete().eq("business_id", id);
+  if (error) return { ok: false, message: FAILED };
+  revalidatePath("/leads", "layout");
+  return { ok: true };
 }
 
 export async function blockBusiness(id: string): Promise<ActionResult> {

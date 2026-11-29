@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { confirmBlock } from "@/components/crm/lead-summary";
+import { RemoveButton, confirmBlock, confirmRemove } from "@/components/crm/lead-summary";
+import { StageTrack } from "@/components/crm/stage-track";
 import { Field, TextArea } from "@/components/ui/field";
 import { FormStatus, type FormState } from "@/components/ui/form-status";
 import { LEAD_STATUSES, LEAD_STATUS_LABELS } from "@/lib/business";
@@ -13,10 +14,11 @@ export function StageControl({ lead }: { lead: Lead }) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <label htmlFor="stage" className="block font-medium">
         Etapa
       </label>
+      <StageTrack status={lead.status} />
       <select
         id="stage"
         className="input"
@@ -38,6 +40,15 @@ export function StageControl({ lead }: { lead: Lead }) {
         ))}
       </select>
       {error && <p role="alert" className="text-danger">{error}</p>}
+      <RemoveButton
+        name={lead.business.name}
+        disabled={pending}
+        onClick={() => {
+          if (confirmRemove(lead.business.name, lead.status)) {
+            startTransition(() => removeLead(lead.id));
+          }
+        }}
+      />
     </div>
   );
 }
@@ -89,23 +100,8 @@ export function DangerZone({ lead }: { lead: Lead }) {
   const [pending, startTransition] = useTransition();
   return (
     <details className="card">
-      <summary className="cursor-pointer font-bold">Remover ou apagar</summary>
-      <div className="mt-3 space-y-4">
-        <div className="space-y-1">
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={pending}
-            onClick={() => {
-              if (confirm("Remover do CRM? As notas e o histórico deste lead serão apagados.")) {
-                startTransition(() => removeLead(lead.id));
-              }
-            }}
-          >
-            Remover do CRM
-          </button>
-          <p className="text-sm text-muted">A empresa continua podendo aparecer nas buscas.</p>
-        </div>
+      <summary className="cursor-pointer font-bold">Apagar a pedido da empresa</summary>
+      <div className="mt-3">
         <div className="space-y-1">
           <button
             type="button"

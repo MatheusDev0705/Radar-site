@@ -324,7 +324,7 @@ export function SiteEditor({
               <legend className="font-semibold">Seções</legend>
               {(Object.keys(SECTION_LABELS) as (keyof SiteContent["sections"])[]).map((key) => (
                 <label key={key} className="flex min-h-11 items-center gap-3">
-                  <input type="checkbox" className="size-5 accent-brand" checked={content.sections[key]} onChange={(e) => set("sections", { ...content.sections, [key]: e.target.checked })} />
+                  <input type="checkbox" className="check" checked={content.sections[key]} onChange={(e) => set("sections", { ...content.sections, [key]: e.target.checked })} />
                   {SECTION_LABELS[key]}
                 </label>
               ))}
@@ -385,7 +385,7 @@ export function SiteEditor({
         </div>
       </div>
 
-      <div className="sticky bottom-16 z-30 space-y-2 rounded-2xl border border-line bg-surface p-2 shadow-lg md:bottom-2">
+      <div className="above-dock sticky z-30 space-y-2 rounded-3xl border border-line bg-surface p-2 shadow-lg md:bottom-2">
         {(message || busy) && (
           <p role="status" className={`rounded-xl px-3 py-2 font-medium ${message && !message.ok && !busy ? "bg-danger-soft text-danger" : "bg-brand-soft"}`}>
             {busy || message?.text}

@@ -1,0 +1,10 @@
+# O que o comando "vercel" não envia. Segredos vão pelas variáveis do projeto.
+.env*
+.claude
+dados-cnpj
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+supabase/.temp
+supabase/.branches

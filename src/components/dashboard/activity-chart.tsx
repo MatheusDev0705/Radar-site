@@ -27,7 +27,7 @@ export function ActivityChart({ days }: { days: Day[] }) {
           <figure key={series.key} className="min-w-0">
             <figcaption className="flex items-baseline justify-between gap-2">
               <span className="font-semibold">{series.label}</span>
-              <span className="text-2xl font-bold">
+              <span className="font-display text-3xl font-bold tabular-nums">
                 {days.reduce((sum, d) => sum + d[series.key], 0)}
               </span>
             </figcaption>

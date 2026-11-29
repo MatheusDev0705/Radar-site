@@ -16,7 +16,7 @@ export default async function SearchPage() {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Buscar empresas</h1>
+        <h1 className="text-3xl font-bold sm:text-5xl">Buscar empresas</h1>
         <Link href="/buscas" className="btn-secondary !px-3 text-sm">
           <History aria-hidden className="size-4" /> Histórico
         </Link>

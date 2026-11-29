@@ -15,9 +15,13 @@ export default async function BusinessPage({ params }: PageProps<"/empresas/[id]
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase } = await requireUser();
-  const business = unwrap(await supabase.rpc("get_business", { p_id: id })) as Business | null;
+  const [result, contact, google] = await Promise.all([
+    supabase.rpc("get_business", { p_id: id }),
+    getContactContext(),
+    googleAvailable(),
+  ]);
+  const business = unwrap(result) as Business | null;
   if (!business) notFound();
-  const [contact, google] = await Promise.all([getContactContext(), googleAvailable()]);
 
   return (
     <>

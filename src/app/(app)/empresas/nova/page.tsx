@@ -13,7 +13,7 @@ export default async function NewBusinessPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Adicionar empresa</h1>
+      <h1 className="text-3xl font-bold sm:text-5xl">Adicionar empresa</h1>
       <p className="text-muted">
         Para quem você achou no Maps, na rua ou por indicação. Ela entra direto nos seus leads.
       </p>

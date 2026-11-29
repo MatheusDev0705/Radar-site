@@ -1,9 +1,10 @@
 "use client";
 
-import { Ban, ExternalLink, Plus } from "lucide-react";
+import { Ban, CalendarDays, ExternalLink, Mail, MapPin, Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { addToCrm, blockBusiness, setNotChain } from "@/app/(app)/crm-actions";
+import { addToCrm, blockBusiness, removeFromCrm, setNotChain } from "@/app/(app)/crm-actions";
+import { RemoveButton, confirmRemove } from "@/components/crm/lead-summary";
 import { NicheIcon } from "@/components/niche-icon";
 import {
   LEAD_STATUS_LABELS,
@@ -19,11 +20,12 @@ import { formatPhone } from "@/lib/phone";
 import { useContact } from "./contact-provider";
 import { WhatsAppButton } from "./whatsapp-dialog";
 
-const STRIPE: Record<SiteClass, string> = {
-  none: "border-l-signal",
-  social: "border-l-signal/50",
-  verify: "border-l-brand",
-  site: "border-l-line",
+/** O ícone do nicho carrega a situação do site: âmbar cheio é a melhor chance. */
+const ICON: Record<SiteClass, string> = {
+  none: "bg-signal text-on-signal",
+  social: "bg-signal-soft text-ink",
+  verify: "bg-brand-soft text-brand ring-2 ring-signal",
+  site: "bg-line text-muted",
 };
 
 const BADGE: Record<SiteClass, string> = {
@@ -35,10 +37,27 @@ const BADGE: Record<SiteClass, string> = {
 
 function ExternalButton({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="btn-secondary !px-3 text-sm">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="group inline-flex min-h-11 items-center gap-1.5 rounded-full bg-paper px-4 text-sm font-semibold transition hover:bg-brand-soft active:scale-95"
+    >
       {children}
-      <ExternalLink aria-hidden className="size-4" />
+      <ExternalLink aria-hidden className="size-3.5 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
     </a>
+  );
+}
+
+function Detail({ icon: Icon, label, children }: { icon: typeof MapPin; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3">
+      <dt className="mt-0.5">
+        <Icon aria-hidden className="size-4 text-muted" />
+        <span className="sr-only">{label}</span>
+      </dt>
+      <dd className="min-w-0 flex-1">{children}</dd>
+    </div>
   );
 }
 
@@ -98,29 +117,32 @@ export function BusinessCard({
 
   return (
     <article
-      className={`card space-y-3 !border-l-4 transition-shadow duration-200 hover:shadow-lg ${STRIPE[b.site_class]} ${selected ? "ring-2 ring-brand" : ""}`}
+      className={`card target space-y-3 transition-colors duration-200 ${selected ? "!border-brand" : ""}`}
+      data-selected={selected || undefined}
       aria-label={b.name}
     >
       <div className="flex items-start gap-3">
         {onSelect && (
           <label className="-m-2 flex size-11 shrink-0 items-center justify-center">
             <span className="sr-only">Selecionar {b.name}</span>
-            <input type="checkbox" className="size-5 accent-brand" checked={selected} onChange={(e) => onSelect(e.target.checked)} />
+            <input type="checkbox" className="check" checked={selected} onChange={(e) => onSelect(e.target.checked)} />
           </label>
         )}
+        {niche && (
+          <span aria-hidden className={`relative flex size-12 shrink-0 items-center justify-center rounded-full ${ICON[b.site_class]}`}>
+            <NicheIcon name={niche.icon} className="size-5" />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold break-words">
-            {detail ? b.name : <Link href={`/empresas/${b.id}`} className="underline decoration-line underline-offset-4">{b.name}</Link>}
+          <h2 className="text-xl leading-tight font-bold break-words">
+            {detail ? b.name : <Link href={`/empresas/${b.id}`} className="underline decoration-line underline-offset-4 hover:decoration-signal">{b.name}</Link>}
           </h2>
-          <p className="flex items-center gap-1.5 text-sm text-muted">
-            {niche && <NicheIcon name={niche.icon} className="size-4 shrink-0" />}
-            <span>
-              {niche?.name ?? b.niche_slug}
-              {b.neighborhood && `, ${b.neighborhood}`}
-              {showCity && city && `, ${city}`}
-              {distance != null &&
-                ` (${(distance / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km)`}
-            </span>
+          <p className="text-sm text-muted">
+            {niche?.name ?? b.niche_slug}
+            {b.neighborhood && `, ${b.neighborhood}`}
+            {showCity && city && `, ${city}`}
+            {distance != null &&
+              ` (${(distance / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km)`}
           </p>
         </div>
         <details className="relative shrink-0 text-right">
@@ -132,7 +154,7 @@ export function BusinessCard({
           >
             {b.score}
           </summary>
-          <ul className="absolute right-0 z-10 mt-1 w-64 rounded-xl border border-line bg-surface p-3 text-left text-sm shadow-lg">
+          <ul className="popover absolute right-0 z-10 mt-2 w-64 origin-top-right rounded-2xl border border-line bg-surface p-3 text-left text-sm shadow-2xl">
             {b.score_parts.map((part) => (
               <li key={part.label} className="flex justify-between gap-3">
                 <span>{part.label}</span>
@@ -148,7 +170,7 @@ export function BusinessCard({
           {SITE_CLASS_LABELS[b.site_class]}
         </span>
         {b.lead && (
-          <span className="rounded-full bg-brand px-3 py-1 font-semibold text-on-brand">
+          <span key={b.lead.status} className="pop rounded-full bg-brand px-3 py-1 font-semibold text-on-brand">
             CRM: {LEAD_STATUS_LABELS[b.lead.status]}
           </span>
         )}
@@ -157,14 +179,11 @@ export function BusinessCard({
       <p className="text-sm text-muted">{b.site_reason}</p>
       {chain && <p className="text-sm text-muted">{b.chain_reason}</p>}
 
-      <dl className="space-y-1 text-sm">
-        <div>
-          <dt className="sr-only">Endereço</dt>
-          <dd>{address || "Endereço não informado"}</dd>
-        </div>
-        <div>
-          <dt className="sr-only">Telefone</dt>
-          <dd>
+      <dl className="space-y-2 text-sm">
+        <Detail icon={MapPin} label="Endereço">
+          {address || "Endereço não informado"}
+        </Detail>
+        <Detail icon={Phone} label="Telefone">
             {b.phones.length === 0
               ? "Sem telefone"
               : b.phones.map((p) => (
@@ -176,22 +195,18 @@ export function BusinessCard({
                     </span>
                   </span>
                 ))}
-          </dd>
-        </div>
+        </Detail>
         {b.email && (
-          <div>
-            <dt className="sr-only">E-mail</dt>
-            <dd className="break-all">
-              {b.email}
-              {b.email_accountant && <span className="text-muted"> · provável contador</span>}
-            </dd>
-          </div>
+          <Detail icon={Mail} label="E-mail">
+            <span className="break-all">{b.email}</span>
+            {b.email_accountant && <span className="text-muted"> · provável contador</span>}
+          </Detail>
         )}
-        {b.opened_on && <div><dt className="sr-only">Abertura</dt><dd>Aberta em {formatDate(b.opened_on)}</dd></div>}
-        <div className="text-muted">
-          <dt className="sr-only">Fontes</dt>
-          <dd>Fontes: {b.sources.map((s) => SOURCE_LABELS[s]).join(", ")}</dd>
-        </div>
+        {b.opened_on && (
+          <Detail icon={CalendarDays} label="Abertura">
+            Aberta em {formatDate(b.opened_on)}
+          </Detail>
+        )}
       </dl>
 
       <div className="flex flex-wrap gap-2">
@@ -235,6 +250,17 @@ export function BusinessCard({
             Não é rede
           </button>
         )}
+        {/* Na tela do lead o botão fica junto da etapa. */}
+        {b.lead && !inLead && (
+          <RemoveButton
+            name={b.name}
+            onClick={() => {
+              if (confirmRemove(b.name, b.lead!.status)) {
+                void act(() => removeFromCrm(b.id), { ...b, lead: null, preview_code: null });
+              }
+            }}
+          />
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -249,17 +275,20 @@ export function BusinessCard({
         ))}
       </div>
 
-      <button
-        type="button"
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-danger underline"
-        onClick={() => {
-          if (confirm(`Marcar ${b.name} como “Não quer contato”? Isso não pode ser desfeito.`)) {
-            void act(() => blockBusiness(b.id), { ...b, blocked: true });
-          }
-        }}
-      >
-        <Ban aria-hidden className="size-4" /> Não quer contato
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2">
+        <p className="text-sm text-muted">Fontes: {b.sources.map((s) => SOURCE_LABELS[s]).join(", ")}</p>
+        <button
+          type="button"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-danger hover:underline"
+          onClick={() => {
+            if (confirm(`Marcar ${b.name} como “Não quer contato”? Isso não pode ser desfeito.`)) {
+              void act(() => blockBusiness(b.id), { ...b, blocked: true });
+            }
+          }}
+        >
+          <Ban aria-hidden className="size-4" /> Não quer contato
+        </button>
+      </div>
       {error && <p role="alert" className="font-medium text-danger">{error}</p>}
     </article>
   );

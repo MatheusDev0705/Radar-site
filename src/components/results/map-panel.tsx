@@ -58,7 +58,7 @@ export function MapPanel({
         <div
           role="region"
           aria-label="Empresa selecionada"
-          className="fixed inset-x-2 bottom-20 z-[1050] max-h-[65dvh] space-y-2 overflow-y-auto rounded-2xl shadow-2xl lg:static lg:max-h-none lg:shadow-none"
+          className="above-dock fixed inset-x-2 z-[1050] max-h-[65dvh] space-y-2 overflow-y-auto rounded-2xl shadow-2xl lg:static lg:max-h-none lg:shadow-none"
         >
           <button type="button" className="btn-secondary w-full" onClick={() => setSelected(null)}>
             <X aria-hidden className="size-4" /> Fechar

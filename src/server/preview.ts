@@ -1,10 +1,20 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { clientAddress, createLimiter } from "@/lib/security";
 import { FORM_SCRIPT, TRACK_SCRIPT } from "@/lib/site/html";
 import { supabaseEnv } from "@/lib/env";
 import { createClient } from "./supabase/server";
 
 export const CODE = /^[0-9a-f]{20}$/;
+
+const perAddress = createLimiter(60, 60_000);
+// Teto geral, porque o endereço informado pode ser falsificado.
+const overall = createLimiter(600, 60_000);
+
+/** Segura uma enxurrada de acessos às páginas públicas antes de consultar o banco. */
+export function allowPublic(kind: "page" | "event", headers: Headers): boolean {
+  return perAddress.take(`${kind}|${clientAddress(headers)}`) && overall.take(kind);
+}
 
 /** Id do usuário logado neste navegador, ou null. */
 export async function visitorUserId(): Promise<string | null> {

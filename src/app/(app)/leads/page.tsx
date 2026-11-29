@@ -17,7 +17,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Meus leads</h1>
+        <h1 className="text-3xl font-bold sm:text-5xl">Meus leads</h1>
         <Link href="/empresas/nova" className="btn !px-3 text-sm">
           <Plus aria-hidden className="size-4" /> Adicionar empresa
         </Link>

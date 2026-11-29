@@ -21,7 +21,7 @@ export default async function NichePage({ params }: PageProps<"/nichos/[slug]">)
       <Link href="/nichos" className="inline-flex min-h-11 items-center gap-1 font-medium text-brand">
         <ChevronLeft aria-hidden className="size-5" /> Nichos
       </Link>
-      <h1 className="flex items-center gap-3 text-2xl font-bold">
+      <h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl">
         <NicheIcon name={niche.icon} className="size-7 text-brand" />
         {niche.name}
       </h1>

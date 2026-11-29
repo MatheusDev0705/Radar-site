@@ -19,19 +19,36 @@ export default async function SearchResultsPage({ params }: PageProps<"/buscas/[
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const context = await requireUser();
-  const loaded = await loadSearch(context, id);
-  if (!loaded) notFound();
-  const { search, items } = loaded;
 
-  const [cityResult, niches, settings, results, contact] = await Promise.all([
-    search.ibge_code === null
-      ? null
-      : context.supabase.from("municipalities").select("name,uf").eq("ibge_code", search.ibge_code).single(),
+  // O banco fica longe: o que não depende da busca é pedido junto com ela, e a
+  // cidade e os bairros logo que ela chega, sem esperar o resto.
+  const loading = loadSearch(context, id);
+  const [loaded, cityResult, outlineResult, niches, settings, results, contact] = await Promise.all([
+    loading,
+    loading.then(async (l) =>
+      l && l.search.ibge_code !== null
+        ? await context.supabase
+            .from("municipalities")
+            .select("name,uf")
+            .eq("ibge_code", l.search.ibge_code)
+            .single()
+        : null,
+    ),
+    loading.then(async (l) =>
+      l?.search.region.type === "neighborhoods"
+        ? await context.supabase
+            .from("neighborhoods")
+            .select("geometry")
+            .in("osm_id", l.search.region.items.map((i) => i.id))
+        : null,
+    ),
     listNiches(),
     getSettings(),
     context.supabase.rpc("search_businesses", { p_search: id }),
     getContactContext(),
   ]);
+  if (!loaded) notFound();
+  const { search, items } = loaded;
   const city = cityResult && (unwrap(cityResult) as { name: string; uf: string });
   const heading = city
     ? `${city.name} (${city.uf})`
@@ -43,21 +60,13 @@ export default async function SearchResultsPage({ params }: PageProps<"/buscas/[
   const nicheName = new Map(niches.map((n) => [n.slug, n.name]));
   const cachedAt = items.find((i) => i.from_cache)?.fetched_at;
 
-  const outlines =
-    search.region.type === "neighborhoods"
-      ? (unwrap(
-          await context.supabase
-            .from("neighborhoods")
-            .select("geometry")
-            .in("osm_id", search.region.items.map((i) => i.id)),
-        ) as { geometry: MultiPolygon }[])
-      : [];
+  const outlines = outlineResult ? (unwrap(outlineResult) as { geometry: MultiPolygon }[]) : [];
 
   return (
     <>
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold">{heading}</h1>
-        <p className="text-muted">{describeRegion(search.region)}</p>
+      <div className="chart-panel space-y-1 overflow-hidden rounded-[2rem] px-5 py-6 text-scope-text [--center-x:100%] [--center-y:0%] sm:px-8">
+        <h1 className="text-4xl leading-none font-bold sm:text-5xl">{heading}</h1>
+        <p className="opacity-85">{describeRegion(search.region)}</p>
       </div>
 
       <section className="space-y-2" aria-label="Fontes consultadas">

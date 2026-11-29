@@ -75,6 +75,30 @@ navegador chama `/api/searches/[id]/cnpj` em lotes de 300, até 3.000 empresas.
 Geocodificação: `/api/geocode`, uma por chamada, com fila no banco. Não aumentar
 os limites sem rever a política do Nominatim.
 
+## Visual
+
+O Radar é um instrumento de bordo: petróleo para ações, âmbar só para o que pede atenção.
+O destaque é o radar (`components/radar`); o resto se move em resposta a um toque. Classes
+prontas em `globals.css` (`.card`, `.check`, `.choice`, `.segmented`, `.chart-panel`,
+`.above-dock`). Sem biblioteca de animação: só CSS. O tempo da varredura é `--sweep`.
+Cuidado com pseudo-elementos que crescem por `scale`: criam rolagem lateral em 390 px.
+
+## Segurança
+
+- Toda ação e página usa `requireUser()` e toda rota `withUser()`: ambas aceitam só o
+  `OWNER_EMAIL` (fora do modo de desenvolvimento, sem ele ninguém entra). Corpo de pedido
+  sempre por `readBody` ou `readLimited` (tem teto).
+- A CSP das telas é montada no `proxy.ts` (`lib/security.ts`). Script novo escrito direto
+  na página precisa do hash lá; domínio externo novo precisa entrar na política.
+- No navegador, importar o `z` de `lib/zod.ts` (o Zod padrão testa `eval` e viola a CSP).
+- `zz-seguranca.spec.ts` confere cabeçalhos e violações; rodar também com `E2E_PROD=1`.
+
+## Publicação
+
+Preparada para a Vercel (passos no README), ainda não publicada. Corpo de pedido acima
+de 4,5 MB é recusado lá: envios grandes do navegador vão por `lib/batch.ts`. A região em
+`vercel.json` acompanha a do Supabase.
+
 ## Decisões
 
 - Sem `cacheComponents`: o app é todo autenticado e dinâmico.

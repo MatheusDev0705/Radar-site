@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 import { normalizeText } from "./text";
 
 export const IBGE_MUNICIPALITIES_URL =

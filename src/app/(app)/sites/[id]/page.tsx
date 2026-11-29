@@ -15,21 +15,20 @@ export default async function SitePage({ params }: PageProps<"/sites/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase } = await requireUser();
-  const site = unwrap(
-    await supabase.from("sites").select("*").eq("id", id).maybeSingle(),
-  ) as SiteRow | null;
-  if (!site) notFound();
-  const [stats, settings] = await Promise.all([
+  const [siteResult, stats, settings] = await Promise.all([
+    supabase.from("sites").select("*").eq("id", id).maybeSingle(),
     supabase.rpc("site_stats", { p_site: id }),
     getSettings(),
   ]);
+  const site = unwrap(siteResult) as SiteRow | null;
+  if (!site) notFound();
 
   return (
     <>
       <Link href={`/leads/${site.lead_id}`} className="inline-flex min-h-11 items-center gap-1 font-medium text-brand">
         <ChevronLeft aria-hidden className="size-5" /> Voltar ao lead
       </Link>
-      <h1 className="text-2xl font-bold">Site de {site.content.name}</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Site de {site.content.name}</h1>
       <PreviewPanel
         siteId={site.id}
         code={site.preview_code}

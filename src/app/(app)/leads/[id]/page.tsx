@@ -22,18 +22,24 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase } = await requireUser();
-  const lead = unwrap(await supabase.rpc("get_lead", { p_id: id })) as LeadDetail | null;
-  if (!lead) notFound();
-  const [contact, niches, siteResult, google] = await Promise.all([
+  const [leadResult, contact, niches, site, google] = await Promise.all([
+    supabase.rpc("get_lead", { p_id: id }),
     getContactContext(),
     listNiches(),
-    supabase.from("sites").select("id").eq("lead_id", id).maybeSingle(),
+    // Os números da prévia dependem do site: seguem em fila só entre si.
+    (async () => {
+      const found = await supabase.from("sites").select("id").eq("lead_id", id).maybeSingle();
+      const siteId = (unwrap(found) as { id: string } | null)?.id ?? null;
+      const stats = siteId
+        ? (unwrap(await supabase.rpc("site_stats", { p_site: siteId })) as Stats)
+        : null;
+      return { siteId, stats };
+    })(),
     googleAvailable(),
   ]);
-  const siteId = (unwrap(siteResult) as { id: string } | null)?.id ?? null;
-  const stats = siteId
-    ? (unwrap(await supabase.rpc("site_stats", { p_site: siteId })) as Stats)
-    : null;
+  const lead = unwrap(leadResult) as LeadDetail | null;
+  if (!lead) notFound();
+  const { siteId, stats } = site;
   const template = niches.find((n) => n.slug === lead.business.niche_slug)!.site_template;
   const followup = describeFollowup(lead, localDay());
 

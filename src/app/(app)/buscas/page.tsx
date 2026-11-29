@@ -40,7 +40,7 @@ export default async function HistoryPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Minhas buscas</h1>
+      <h1 className="text-3xl font-bold sm:text-5xl">Minhas buscas</h1>
       {searches.length === 0 && (
         <p className="card">
           Você ainda não fez buscas.{" "}

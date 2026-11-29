@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 import type { OsmSelector } from "@data/niches/types";
 import { assembleRings, simplifyRing, type MultiPolygon, type Ring } from "./geo";
 

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Scope } from "@/components/radar/scope";
+import { Echoes, Scope } from "@/components/radar/scope";
 import type { Source } from "@/lib/business";
 import { api } from "@/lib/client-api";
 import { fetchSearchElements, type SearchPlan } from "@/lib/run-search";
@@ -113,19 +113,14 @@ export function SearchRunner({
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 rounded-3xl bg-scope p-6 text-center text-scope-text">
-      <Scope className="w-44">
+    // Durante a busca a varredura gira mais depressa.
+    <div className="chart-panel flex flex-col items-center gap-5 rounded-[2rem] px-6 py-8 text-center text-scope-text [--center-x:50%] [--center-y:35%] [--sweep:2.4s]">
+      <Scope className="w-56">
         {/* Sinais que acendem enquanto a busca acontece. */}
-        {[[68, 30, 0.3], [28, 62, 1.7], [62, 72, 2.9], [38, 24, 4.1]].map(([x, y, delay]) => (
-          <span
-            key={delay}
-            aria-hidden
-            className="blip absolute size-3 rounded-full bg-signal"
-            style={{ left: `${x}%`, top: `${y}%`, animation: `ping 5s ${delay}s infinite` }}
-          />
-        ))}
+        <Echoes points={[[68, 30], [28, 62], [62, 72], [38, 24], [78, 55], [45, 41]]} />
       </Scope>
-      <p role="status" className="font-display text-xl font-semibold">{status}</p>
+      {/* A chave faz cada etapa entrar com um salto. */}
+      <p key={status.split(":")[0]} role="status" className="pop font-display text-xl font-semibold">{status}</p>
       <p className="text-sm opacity-80">
         Deixe esta tela aberta. Em cidades grandes a busca leva mais de um minuto.
       </p>

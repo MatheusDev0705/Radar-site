@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle, X } from "lucide-react";
+import { Check, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { registerMessage } from "@/app/(app)/crm-actions";
@@ -101,9 +101,18 @@ export function WhatsAppButton({
               .
             </p>
           ) : step === "done" ? (
-            <p role="status" className="rounded-xl bg-brand-soft p-3 font-semibold">
-              Envio registrado. A empresa está como Contatado.
-            </p>
+            <div className="flex flex-col items-center gap-4 rounded-2xl bg-brand-soft p-6 text-center">
+              {/* Sinal enviado: dois ecos saem do visto. */}
+              <span aria-hidden className="relative flex size-16 items-center justify-center">
+                <span className="absolute inset-0 rounded-full border-2 border-brand opacity-0 [animation:ping_1.4s_ease-out_2]" />
+                <span className="pop flex size-16 items-center justify-center rounded-full bg-brand text-on-brand">
+                  <Check className="size-8" strokeWidth={3} />
+                </span>
+              </span>
+              <p role="status" className="font-semibold">
+                Envio registrado. A empresa está como Contatado.
+              </p>
+            </div>
           ) : (
             <>
               {overLimit && (
@@ -116,7 +125,7 @@ export function WhatsAppButton({
                 {templates.map((_, index) => (
                   <label
                     key={index}
-                    className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border border-line text-sm font-semibold has-checked:border-brand has-checked:bg-brand-soft"
+                    className="choice flex-1 justify-center !rounded-full text-sm font-semibold"
                   >
                     <input type="radio" className="sr-only" name={`variant-${business.id}`} checked={variant === index} onChange={() => choose(index)} />
                     Texto {index + 1}

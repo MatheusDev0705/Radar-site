@@ -20,5 +20,7 @@ export async function expectNoSideScroll(page: Page) {
 /** Salva uma imagem da tela quando a variável E2E_SHOTS aponta uma pasta. */
 export async function shot(page: Page, name: string) {
   const folder = process.env.E2E_SHOTS;
-  if (folder) await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true });
+  // "initial": por padrão a captura muda o estilo dos campos, e se a tela ainda estiver
+  // carregando o React acusa diferença entre o servidor e o navegador.
+  if (folder) await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, caret: "initial" });
 }
